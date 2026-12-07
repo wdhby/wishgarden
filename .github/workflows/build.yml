@@ -82,3 +82,43 @@ jobs:
         with:
           name: wishgarden-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+  # iPhone 测试包：在 GitHub 的云端 Mac 上编译，不签名。
+  # 用 Sideloadly + 自己的 Apple ID 装到手机上（免费账号 7 天有效）。
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter create . --org com.alkaidglobal --project-name wishgarden --platforms ios,web,android
+      - name: 应用名称和图标
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 愿园" ios/Runner/Info.plist
+          ICON=ios/Runner/Assets.xcassets/AppIcon.appiconset
+          rm -f $ICON/*.png
+          cp ios_assets/AppIcon-1024.png $ICON/AppIcon-1024.png
+          cat > $ICON/Contents.json <<'JSON'
+          {
+            "images" : [ { "filename" : "AppIcon-1024.png", "idiom" : "universal", "platform" : "ios", "size" : "1024x1024" } ],
+            "info" : { "author" : "xcode", "version" : 1 }
+          }
+          JSON
+      - run: flutter pub get
+      - name: 编译 iOS（不签名）
+        run: >
+          flutter build ios --release --no-codesign
+          --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          --dart-define=BUILD_VERSION=${{ github.sha }}
+      - name: 打包成 IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry wishgarden-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wishgarden-ios-ipa
+          path: wishgarden-ios-unsigned.ipa

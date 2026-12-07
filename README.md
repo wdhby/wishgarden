@@ -49,6 +49,14 @@ test/                    危机词识别、昼夜、图片路径的单元测试
 
 以后每次修改代码并提交到 main，都会自动重新编译和发布。
 
+### iPhone 测试包（不需要新 Mac）
+每次编译还会在 GitHub 的云端 Mac 上做一个**未签名**的 iPhone 安装包：在 Actions 最新一次运行页面底部的 Artifacts 里下载 `wishgarden-ios-ipa`，解压得到 `wishgarden-ios-unsigned.ipa`。
+装到自己的 iPhone 上：
+1. 在 Mac 上安装 Sideloadly（sideloadly.io，支持 macOS 10.12 以上）。
+2. 用数据线连上 iPhone，打开 Sideloadly，填你的 Apple ID，把 ipa 拖进去，点 Start。
+3. iPhone 上：设置 → 通用 → VPN 与设备管理 → 信任你的 Apple ID；设置 → 隐私与安全性 → 打开“开发者模式”（会重启）。
+免费 Apple ID 装的 App 7 天后失效，用 Sideloadly 重新装一次即可（数据不丢）。要给几百位测试者用，需要付费开发者账号并走 TestFlight。
+
 ### 4.（可选）在浏览器里改代码、实时预览：GitHub Codespaces
 仓库页面 → 绿色 **Code** 按钮 → **Codespaces** → Create codespace on main。会打开一个网页版 VS Code，Flutter 已装好。
 在 Codespaces 设置里添加同样的两个 Secrets 后，在终端运行 `bash tools/dev_web.sh`，会弹出预览页面。
