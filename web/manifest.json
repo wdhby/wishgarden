@@ -1,0 +1,17 @@
+{
+  "name": "愿园 Wishgarden",
+  "short_name": "愿园",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F2E1C9",
+  "theme_color": "#1E2A47",
+  "description": "种下一个只有你看得见的愿望，世界各地的陌生人会来帮你浇水。",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
