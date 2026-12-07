@@ -1,0 +1,10 @@
+{
+  "name": "愿园 Flutter",
+  "image": "ghcr.io/cirruslabs/flutter:stable",
+  "postCreateCommand": "flutter create . --org com.alkaidglobal --project-name wishgarden --platforms web,android && flutter pub get",
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "愿园网页版", "onAutoForward": "openBrowser" } },
+  "customizations": {
+    "vscode": { "extensions": ["Dart-Code.flutter", "Dart-Code.dart-code"] }
+  }
+}

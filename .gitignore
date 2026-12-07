@@ -1,0 +1,18 @@
+# Flutter 生成的文件
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+pubspec.lock
+
+# 由 flutter create 在编译时生成（仓库里只保留我们自定义的 web/manifest.json 和图标）
+android/
+ios/
+web/index.html
+linux/
+macos/
+windows/
+*.iml
+.idea/
+.DS_Store
