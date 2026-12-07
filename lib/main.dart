@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import 'screens/home.dart';
-import 'screens/onboarding.dart';
 import 'services/api.dart';
 import 'services/local_store.dart';
 import 'services/place.dart';
@@ -99,10 +98,9 @@ class _BootState extends State<Boot> {
       final place = await Place.detect();
       await Api.ensureProfile(place.city, place.country);
       Api.logOpen(); // 不必等待
-      final summary = await Api.myWishSummary();
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => summary.hasWish ? const HomeScreen() : const OnboardingScreen(),
+        builder: (_) => const HomeScreen(),
       ));
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));

@@ -46,3 +46,32 @@ String cityLabel(String? city) {
   if (city == null || city.isEmpty) return '远方';
   return _cityZh[city] ?? city;
 }
+
+/// 我的愿望种在花园里长椅旁边的石台上。坐标是在花园图里的比例位置（两张昼夜图布局相同）。
+const wishSpotX = 0.685;
+const wishSpotY = 0.452;
+const gardenImageWidth = 1080.0;
+const gardenImageHeight = 1935.0;
+
+/// 预设祝福语：浇完水后，陌生人只能从这几句里选一句送给愿望的主人。
+/// 代码要和数据库 bless_wish() 里的列表一致。
+const blessingLabels = <String, String>{
+  'peace': '愿你平安',
+  'not_alone': '你不是一个人',
+  'sweet_dreams': '愿你今晚好梦',
+  'getting_better': '一切都会慢慢好起来',
+  'on_your_side': '虽然不认识你，但我站在你这边',
+  'be_gentle': '愿你被这个世界温柔对待',
+};
+
+const _countryZh = <String, String>{
+  'GB': '英国', 'IE': '爱尔兰', 'FR': '法国', 'DE': '德国', 'AT': '奥地利', 'CH': '瑞士', 'NL': '荷兰',
+  'BE': '比利时', 'ES': '西班牙', 'PT': '葡萄牙', 'IT': '意大利', 'SE': '瑞典', 'NO': '挪威', 'DK': '丹麦',
+  'FI': '芬兰', 'PL': '波兰', 'GR': '希腊', 'CN': '中国', 'HK': '中国香港', 'MO': '中国澳门', 'TW': '中国台湾',
+  'JP': '日本', 'KR': '韩国', 'SG': '新加坡', 'MY': '马来西亚', 'TH': '泰国', 'VN': '越南', 'ID': '印度尼西亚',
+  'PH': '菲律宾', 'IN': '印度', 'AE': '阿联酋', 'TR': '土耳其', 'IL': '以色列', 'AU': '澳大利亚',
+  'NZ': '新西兰', 'US': '美国', 'CA': '加拿大', 'MX': '墨西哥', 'BR': '巴西', 'AR': '阿根廷', 'CL': '智利',
+  'ZA': '南非', 'KE': '肯尼亚', 'NG': '尼日利亚', 'EG': '埃及', 'RU': '俄罗斯', 'UA': '乌克兰',
+};
+
+String countryLabel(String code) => _countryZh[code.toUpperCase()] ?? code.toUpperCase();

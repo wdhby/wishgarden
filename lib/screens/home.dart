@@ -5,13 +5,16 @@ import '../services/api.dart';
 import '../services/local_store.dart';
 import '../services/sound.dart';
 import '../theme.dart';
+import '../widgets/clouds.dart';
 import '../widgets/common.dart';
-import 'onboarding.dart';
-import 'resolve.dart';
+import '../widgets/garden_scene.dart';
+import '../widgets/wish_sheet.dart';
+import 'plant.dart';
 import 'settings.dart';
-import 'water.dart';
+import 'visit.dart';
 
-/// 我的愿望：地块图随生长阶段和昼夜切换
+/// 主界面：我自己的花园。长椅旁的石台是我种愿望的地方，点它看愿望；
+/// 下面的按钮穿过云雾，去别人的花园浇水。
 class HomeScreen extends StatefulWidget {
   final bool justPlanted;
   const HomeScreen({super.key, this.justPlanted = false});
@@ -21,8 +24,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   WishSummary? _s;
+  OnboardingStatus? _o;
   String? _error;
-  bool _watering = false;
   bool _night = isNightNow();
 
   @override
@@ -47,25 +50,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _load({bool first = false}) async {
     try {
       final s = await Api.myWishSummary();
+      final o = s.hasWish ? null : await Api.onboardingStatus();
       if (!mounted) return;
-      if (!s.hasWish) {
-        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const OnboardingScreen()));
-        return;
-      }
       final night = isNightNow();
       if (night != _night) Sound.playMusicFor(night: night);
       setState(() {
         _s = s;
+        _o = o;
         _error = null;
         _night = night;
       });
-      // 有新的陌生人来过：远处一声小钟
-      final seen = LocalStore.lastSeenVisitors(s.wishId!);
-      if (s.visitorsTotal > seen) {
-        if (!first || seen > 0 || !widget.justPlanted) Sound.sfx('visit');
-        LocalStore.setLastSeenVisitors(s.wishId!, s.visitorsTotal);
+      if (s.hasWish) {
+        // 有新的陌生人来过：远处一声小钟
+        final seen = LocalStore.lastSeenVisitors(s.wishId!);
+        if (s.visitorsTotal > seen) {
+          if (!first || seen > 0 || !widget.justPlanted) Sound.sfx('visit');
+          LocalStore.setLastSeenVisitors(s.wishId!, s.visitorsTotal);
+        }
       }
-      // 回音
       final echoes = await Api.myEchoes();
       if (echoes.isNotEmpty && mounted) {
         await showEchoes(context, echoes, Palette(_night));
@@ -76,67 +78,71 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _waterSelf() async {
+  void _tapWishSpot() async {
     final s = _s;
-    if (s == null || s.selfWateredToday) return;
-    setState(() => _watering = true);
-    try {
-      await Api.waterWish(s.wishId!);
-      Sound.sfx('water_self');
-      await _load();
-    } catch (e) {
-      if (mounted) showMessage(context, friendlyError(e));
-    } finally {
-      if (mounted) setState(() => _watering = false);
+    if (s == null) return;
+    if (s.hasWish) {
+      await showWishSheet(context, s, night: _night);
+      _load();
+      return;
+    }
+    final o = _o;
+    if (o != null && o.canPlant) {
+      _plant();
+    } else {
+      final left = (AppConfig.waterBeforePlanting - (o?.strangerWaterings ?? 0)).clamp(1, 99);
+      showMessage(context, '这里留给你的愿望。先去别人的花园陪 $left 个陌生人，就可以种下了。');
     }
   }
 
-  Future<void> _showMyWish() async {
-    final s = _s;
-    if (s == null) return;
-    final text = await LocalStore.readWishText(s.wishId!);
-    if (!mounted) return;
-    final p = Palette(_night);
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: p.card,
-      showDragHandle: true,
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            LockLine(p, text: '只有你看得见'),
-            const SizedBox(height: 12),
-            Text(text ?? '这台手机上没有保存这个愿望的文字（可能换过手机）。它还在继续生长。',
-                style: serif(22, p.text, weight: FontWeight.w600, height: 1.5)),
-          ]),
-        ),
-      ),
-    );
+  Future<void> _plant() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlantScreen()));
+    _load();
   }
 
-  String _headline(WishSummary s) {
-    if (s.visitors24h > 0) return '今天有 ${s.visitors24h} 位陌生人来过';
-    if (s.visitorsTotal > 0) return '已经有 ${s.visitorsTotal} 位陌生人来过';
-    return _night ? '夜里也有人醒着，很快会有人来' : '愿望种下了，第一位陌生人很快会来';
-  }
-
-  String _subline(WishSummary s) {
-    final parts = <String>[];
-    final countries = s.visitors24h > 0 ? s.countries24h : s.countriesTotal;
-    if (countries > 0) parts.add('来自 $countries 个国家');
-    parts.add('种下第 ${s.dayNumber} 天');
-    return parts.join(' · ');
+  Future<void> _visit() async {
+    await goThroughClouds(context, const VisitScreen());
+    _load();
   }
 
   @override
   Widget build(BuildContext context) {
     final p = Palette(_night);
     final s = _s;
+    final o = _o;
+    final hasWish = s?.hasWish == true;
+
+    String headline;
+    String sub;
+    if (s == null) {
+      headline = '';
+      sub = '';
+    } else if (hasWish) {
+      headline = s.visitors24h > 0 ? '今天有 ${s.visitors24h} 位陌生人来过你的花园' : '你的愿望在长椅旁慢慢长着';
+      final parts = <String>[];
+      if (s.countriesToday.isNotEmpty) parts.add('来自 ${s.countriesToday.length} 个国家');
+      if (s.blessingCountToday > 0) parts.add('收到 ${s.blessingCountToday} 句祝福');
+      parts.add('点长椅旁的光看看');
+      sub = parts.join(' · ');
+    } else {
+      headline = '这是你的花园';
+      sub = (o?.canPlant ?? false)
+          ? '长椅旁的位置留给你的愿望，点它就可以种下。'
+          : '长椅旁的位置留给你的愿望。先去别人的花园陪 '
+              '${(AppConfig.waterBeforePlanting - (o?.strangerWaterings ?? 0)).clamp(1, 99)} 个陌生人吧。';
+    }
+
     return Scaffold(
       backgroundColor: p.bg,
       body: Stack(children: [
-        SceneBackground(plotImage(s?.stage ?? 1, _night), p),
+        Positioned.fill(
+          child: GardenScene(
+            night: _night,
+            hasWish: hasWish,
+            label: hasWish ? '我的愿望' : '种下愿望',
+            onTapWish: _tapWishSpot,
+          ),
+        ),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 16, 24),
@@ -145,53 +151,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Text('愿园', style: serif(26, p.text).copyWith(letterSpacing: 4)),
                 const Spacer(),
                 IconButton(
-                  tooltip: '这个愿望',
-                  icon: Icon(Icons.spa_outlined, color: p.text),
-                  onPressed: s == null
-                      ? null
-                      : () async {
-                          await Navigator.of(context)
-                              .push(MaterialPageRoute(builder: (_) => ResolveScreen(summary: s)));
-                          _load();
-                        },
-                ),
-                IconButton(
                   tooltip: '设置',
                   icon: Icon(Icons.tune, color: p.text),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                  onPressed: () =>
+                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
                 ),
               ]),
-              GestureDetector(onTap: _showMyWish, child: LockLine(p, text: '你的愿望只有你看得见 · 点这里看看')),
-              const SizedBox(height: 14),
-              if (s != null) ...[
-                Text(_headline(s), style: serif(26, p.text)),
-                const SizedBox(height: 4),
-                Text(_subline(s), style: sans(15, p.textSoft)),
-                if (s.gardener24h)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text('园丁今天也来看过它', style: sans(14, p.textSoft)),
-                  ),
-              ] else if (_error != null) ...[
-                Text(_error!, style: sans(16, p.text)),
+              const SizedBox(height: 6),
+              if (_error != null) ...[
+                Text(_error!, style: sans(15, p.text)),
                 TextButton(onPressed: _load, child: const Text('再试一次')),
+              ] else if (s != null) ...[
+                Text(headline, style: serif(24, p.text)),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Text(sub, style: sans(15, p.textSoft)),
+                ),
               ],
               const Spacer(),
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: Column(children: [
-                  PrimaryButton(
-                    s?.selfWateredToday == true ? '今天浇过了，明天再来' : '给它浇水',
-                    onPressed: s == null || s.selfWateredToday ? null : _waterSelf,
-                    background: s?.selfWateredToday == true ? Palette.moss : Palette.water,
-                    p: p,
-                    busy: _watering,
-                  ),
-                  const SizedBox(height: 12),
-                  SecondaryButton('去为别人浇水', p: p, onPressed: () async {
-                    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WaterScreen()));
-                    _load();
-                  }),
+                  if (!hasWish && (o?.canPlant ?? false)) ...[
+                    PrimaryButton('在长椅旁种下我的愿望', onPressed: _plant, p: p),
+                    const SizedBox(height: 12),
+                    SecondaryButton('穿过云雾，去别人的花园', onPressed: _visit, p: p),
+                  ] else
+                    PrimaryButton('穿过云雾，去别人的花园', onPressed: _visit, p: p, background: Palette.water),
                 ]),
               ),
             ]),

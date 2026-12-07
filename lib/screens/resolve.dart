@@ -7,7 +7,7 @@ import '../services/api.dart';
 import '../services/sound.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'onboarding.dart';
+import 'home.dart';
 
 /// 愿望的三种结局：实现了（开花）/ 放下了（化作星星）/ 还在等（什么都不做）
 class ResolveScreen extends StatefulWidget {
@@ -44,7 +44,7 @@ class _ResolveScreenState extends State<ResolveScreen> {
 
   void _toNewWish() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
       (_) => false,
     );
   }

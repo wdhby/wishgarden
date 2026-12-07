@@ -42,6 +42,11 @@ class Api {
     return WaterResult.fromJson(Map<String, dynamic>.from(r as Map));
   }
 
+  /// 浇过水之后，从预设的几句里选一句祝福送给对方
+  static Future<void> blessWish(String wishId, String code) async {
+    await _c.rpc('bless_wish', params: {'p_wish': wishId, 'p_code': code});
+  }
+
   static Future<WishSummary> myWishSummary() async {
     final r = await _c.rpc('my_wish_summary');
     return WishSummary.fromJson(Map<String, dynamic>.from(r as Map));
@@ -95,6 +100,8 @@ class WishSummary {
   final int countriesTotal;
   final bool gardener24h;
   final bool selfWateredToday;
+  final List<String> countriesToday;
+  final List<MapEntry<String, int>> blessingsToday;
   WishSummary({
     required this.hasWish,
     this.wishId,
@@ -107,7 +114,11 @@ class WishSummary {
     this.countriesTotal = 0,
     this.gardener24h = false,
     this.selfWateredToday = false,
+    this.countriesToday = const [],
+    this.blessingsToday = const [],
   });
+
+  int get blessingCountToday => blessingsToday.fold(0, (a, e) => a + e.value);
   factory WishSummary.fromJson(Map<String, dynamic> j) => WishSummary(
         hasWish: _b(j['has_wish']),
         wishId: j['wish_id'] as String?,
@@ -120,6 +131,11 @@ class WishSummary {
         countriesTotal: _i(j['countries_total']),
         gardener24h: _b(j['gardener_24h']),
         selfWateredToday: _b(j['self_watered_today']),
+        countriesToday: ((j['countries_24h_list'] as List?) ?? const []).map((e) => e.toString()).toList(),
+        blessingsToday: ((j['blessings_24h'] as List?) ?? const [])
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .map((m) => MapEntry(m['code'].toString(), _i(m['n'])))
+            .toList(),
       );
 }
 
@@ -130,14 +146,16 @@ class StrangerWish {
   final String? category;
   final int dayNumber;
   final int watered24h;
-  StrangerWish(this.wishId, this.city, this.countryCode, this.category, this.dayNumber, this.watered24h);
+  final int stage;
+  StrangerWish(this.wishId, this.city, this.countryCode, this.category, this.dayNumber, this.watered24h, this.stage);
   factory StrangerWish.fromJson(Map<String, dynamic> j) => StrangerWish(
       j['wish_id'] as String,
       j['city'] as String?,
       j['country_code'] as String?,
       j['category'] as String?,
       _i(j['day_number']),
-      _i(j['watered_24h']));
+      _i(j['watered_24h']),
+      j['stage'] == null ? 2 : _i(j['stage']));
 }
 
 class WaterResult {
@@ -181,6 +199,10 @@ String friendlyError(Object e) {
   if (msg.contains('wish_not_available')) return '这个愿望刚刚被它的主人放下或实现了。';
   if (msg.contains('daily_limit')) return '今天已经浇了很多水了，明天再来吧。';
   if (msg.contains('no_growing_wish')) return '没有找到正在生长的愿望。';
+  if (msg.contains('water_first')) return '先浇一次水，再送祝福。';
+  if (msg.contains('Could not find the function') || msg.contains('PGRST202')) {
+    return '花园的服务器需要更新：请在 Supabase 里运行最新的数据库脚本。';
+  }
   if (e is AuthException || msg.contains('SocketException') || msg.contains('Failed host lookup')) {
     return '连不上花园，请检查网络后再试。';
   }

@@ -58,7 +58,7 @@ class Sound {
     }
   }
 
-  /// name: water_self / water_other / visit / bloom / release
+  /// name: water_self / water_other / visit / bloom / release / cloud
   static Future<void> sfx(String name) async {
     if (!LocalStore.sfxOn) return;
     try {
