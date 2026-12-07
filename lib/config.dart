@@ -56,12 +56,12 @@ const gardenImageHeight = 1935.0;
 /// 预设祝福语：浇完水后，陌生人只能从这几句里选一句送给愿望的主人。
 /// 代码要和数据库 bless_wish() 里的列表一致。
 const blessingLabels = <String, String>{
-  'peace': '愿你平安',
-  'not_alone': '你不是一个人',
-  'sweet_dreams': '愿你今晚好梦',
-  'getting_better': '一切都会慢慢好起来',
-  'on_your_side': '虽然不认识你，但我站在你这边',
-  'be_gentle': '愿你被这个世界温柔对待',
+  'not_alone': '无论你在经历什么，你都不是一个人。',
+  'on_your_side': '虽然不认识你，但我站在你这边。',
+  'getting_better': '慢慢来，一切都会好起来的。',
+  'peace': '愿你平安喜乐，所愿皆成。',
+  'be_gentle': '愿今天的阳光和微风都偏爱你。',
+  'sweet_dreams': '愿你今晚有个好梦，醒来满心欢喜。',
 };
 
 const _countryZh = <String, String>{

@@ -22,7 +22,8 @@ class _VisitScreenState extends State<VisitScreen> {
   bool _loading = true;
   bool _watered = false;
   bool _busy = false;
-  String? _blessing;
+  String? _picked; // 浇水前选中的那句（可以不选）
+  String? _blessing; // 已经送出的那句
   bool _blessBusy = false;
   int _todayCount = 0;
   OnboardingStatus? _o;
@@ -59,10 +60,20 @@ class _VisitScreenState extends State<VisitScreen> {
     try {
       final r = await Api.waterWish(w.wishId);
       Sound.sfx('water_other');
+      String? sent;
+      if (_picked != null) {
+        try {
+          await Api.blessWish(w.wishId, _picked!);
+          sent = _picked;
+        } catch (_) {
+          // 祝福没送出去也不影响浇水；用户还可以再点一次
+        }
+      }
       final o = await Api.onboardingStatus();
       if (!mounted) return;
       setState(() {
         _watered = true;
+        _blessing = sent;
         _todayCount = r.strangersWateredToday;
         _o = o;
       });
@@ -118,7 +129,13 @@ class _VisitScreenState extends State<VisitScreen> {
           ),
         ),
         SafeArea(
-          child: Padding(
+          // 屏幕矮时可以上下滑动，不会挤出界
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: IntrinsicHeight(
+                  child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               TextButton.icon(
@@ -147,27 +164,43 @@ class _VisitScreenState extends State<VisitScreen> {
                   const SizedBox(height: 4),
                   Text('过一会儿再来看看。', style: sans(15, p.textSoft)),
                 ])
-              else if (_watered)
+              else
                 _card(p, [
-                  Text('送 TA 一句祝福？', style: sans(16, p.text, weight: FontWeight.w700)),
+                  Text(
+                    _blessing != null
+                        ? '你的祝福已经送到了'
+                        : (_watered ? '想送 TA 一句祝福吗？' : '选一句祝福，随水滴一起留下（可以不选）'),
+                    style: sans(15, p.text, weight: FontWeight.w700),
+                  ),
                   const SizedBox(height: 10),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     for (final e in blessingLabels.entries)
                       ChoiceChip(
                         label: Text(e.value),
-                        selected: _blessing == e.key,
-                        onSelected: _blessBusy ? null : (_) => _bless(e.key),
-                        labelStyle: sans(14, _blessing == e.key ? Colors.white : Palette.ink, weight: FontWeight.w500),
+                        selected: (_blessing ?? _picked) == e.key,
+                        onSelected: _blessBusy || _blessing != null
+                            ? null
+                            : (_) {
+                                if (_watered) {
+                                  _bless(e.key);
+                                } else {
+                                  setState(() => _picked = _picked == e.key ? null : e.key);
+                                }
+                              },
+                        labelStyle: sans(13.5, (_blessing ?? _picked) == e.key ? Colors.white : Palette.ink,
+                            weight: FontWeight.w500),
                         selectedColor: Palette.navy,
+                        disabledColor: Colors.white,
                         backgroundColor: Colors.white,
                         showCheckmark: false,
+                        visualDensity: VisualDensity.compact,
                         shape: const StadiumBorder(),
                       ),
                   ]),
                   if (_blessing != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text('已经送到了。TA 会在自己的花园里看到这句话。', style: sans(13, p.textSoft)),
+                      child: Text('TA 会在自己的花园里看到这句话，只知道它来自远方。', style: sans(13, p.textSoft)),
                     ),
                 ]),
               const SizedBox(height: 12),
@@ -185,7 +218,8 @@ class _VisitScreenState extends State<VisitScreen> {
               ],
               if (w != null && !_loading) ...[
                 if (!_watered)
-                  PrimaryButton('浇水', onPressed: _water, background: Palette.water, p: p, busy: _busy)
+                  PrimaryButton(_picked == null ? '只浇水' : '浇水并送出这句祝福',
+                      onPressed: _water, background: Palette.water, p: p, busy: _busy)
                 else
                   Text(_todayCount > 0 ? '  今天你已经陪了 $_todayCount 个人' : '', style: sans(14, p.textSoft)),
                 const SizedBox(height: 12),
@@ -193,6 +227,10 @@ class _VisitScreenState extends State<VisitScreen> {
               ] else if (!_loading)
                 SecondaryButton('回到我的花园', onPressed: _home, p: p),
             ]),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ]),

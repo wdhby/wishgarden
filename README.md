@@ -28,7 +28,7 @@ test/                    危机词识别、昼夜、图片路径的单元测试
 ### 1. 建 Supabase 项目
 1. 在 supabase.com 新建项目，区域选 London。
 2. 打开**匿名登录**：Authentication → Sign In / Providers（各版本名字略有不同）→ “Allow anonymous sign-ins”。
-3. 打开 SQL Editor，按文件名顺序，把 `supabase/migrations/` 里的每个 `.sql` 文件依次全部粘进去运行（目前有两个：`20261204000000_init.sql`、`20261207000000_blessings.sql`）。以后再有新的数据库脚本，也是只运行新增的那一个。
+3. 打开 SQL Editor，按文件名顺序，把 `supabase/migrations/` 里的每个 `.sql` 文件依次全部粘进去运行（目前有三个：`20261204000000_init.sql`、`20261207000000_blessings.sql`、`20261207120000_blessing_details.sql`）。以后再有新的数据库脚本，也是只运行新增的那一个。
 4. 点项目首页顶部的 **Connect**，记下 **Project URL** 和 **Publishable key**（`sb_publishable_` 开头，就是以前的 anon key）。**不要用 Secret key。**
 
 ### 2. 把代码放到 GitHub

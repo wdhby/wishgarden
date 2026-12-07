@@ -118,9 +118,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       headline = '';
       sub = '';
     } else if (hasWish) {
-      headline = s.visitors24h > 0 ? '今天有 ${s.visitors24h} 位陌生人来过你的花园' : '你的愿望在长椅旁慢慢长着';
+      headline = s.visitors24h > 0 ? '今天有 ${s.visitors24h} 位旅人来过你的花园' : '你的愿望在长椅旁慢慢长着';
       final parts = <String>[];
-      if (s.countriesToday.isNotEmpty) parts.add('来自 ${s.countriesToday.length} 个国家');
+      if (s.countriesToday.isNotEmpty) {
+        final names = s.countriesToday.take(3).map(countryLabel).join('、');
+        parts.add(s.countriesToday.length > 3 ? '来自$names等 ${s.countriesToday.length} 国' : '来自$names');
+      }
       if (s.blessingCountToday > 0) parts.add('收到 ${s.blessingCountToday} 句祝福');
       parts.add('点长椅旁的光看看');
       sub = parts.join(' · ');
@@ -139,7 +142,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: GardenScene(
             night: _night,
             hasWish: hasWish,
-            label: hasWish ? '我的愿望' : '种下愿望',
+            label: !hasWish
+                ? '种下愿望'
+                : ((s?.blessingCountToday ?? 0) > 0 ? '我的愿望 · ${s?.blessingCountToday} 句新祝福' : '我的愿望'),
             onTapWish: _tapWishSpot,
           ),
         ),

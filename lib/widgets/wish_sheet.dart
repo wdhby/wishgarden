@@ -58,6 +58,10 @@ class _WishSheetState extends State<_WishSheet> {
   Widget build(BuildContext context) {
     final p = Palette(widget.night);
     final s = _s;
+    // 今天没有新来访时，显示累计的国家和最近的祝福，卡片不会空着
+    final countries = s.countriesToday.isNotEmpty ? s.countriesToday : s.countriesAll;
+    final todayBlessings = s.blessingItemsToday.isNotEmpty;
+    final blessings = todayBlessings ? s.blessingItemsToday : s.blessingItemsRecent;
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
@@ -85,14 +89,16 @@ class _WishSheetState extends State<_WishSheet> {
             ),
             const SizedBox(height: 20),
             Text(
-              s.visitors24h > 0 ? '今天有 ${s.visitors24h} 位陌生人来过' : '今天还没有陌生人来过',
+              s.visitors24h > 0
+                  ? '今天有 ${s.visitors24h} 位旅人来过'
+                  : (s.visitorsTotal > 0 ? '今天还没有人来，之前来过 ${s.visitorsTotal} 位旅人' : '还没有旅人经过这里'),
               style: sans(17, p.text, weight: FontWeight.w700),
             ),
-            Text('种下第 ${s.dayNumber} 天 · 一共 ${s.visitorsTotal} 位陌生人陪过它', style: sans(14, p.textSoft)),
-            if (s.countriesToday.isNotEmpty) ...[
+            Text('种下第 ${s.dayNumber} 天', style: sans(14, p.textSoft)),
+            if (countries.isNotEmpty) ...[
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final c in s.countriesToday) _chip(p, countryLabel(c)),
+                for (final c in countries) _chip(p, '来自${countryLabel(c)}'),
               ]),
             ],
             if (s.gardener24h)
@@ -100,18 +106,33 @@ class _WishSheetState extends State<_WishSheet> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text('园丁今天也来看过它', style: sans(14, p.textSoft)),
               ),
-            const SizedBox(height: 20),
-            Text('今天收到的祝福', style: sans(17, p.text, weight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            if (s.blessingsToday.isEmpty)
-              Text('还没有。来浇水的人可以给你留一句。', style: sans(14, p.textSoft))
+            const SizedBox(height: 22),
+            Text(todayBlessings ? '今天收到的祝福' : '收到的远方祝福', style: sans(17, p.text, weight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            if (blessings.isEmpty)
+              Text('有人穿过云雾来为你浇水时，留下的祝福会出现在这里。', style: sans(14, p.textSoft))
             else
-              for (final b in s.blessingsToday)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(children: [
-                    Expanded(child: Text('“${blessingLabels[b.key] ?? ''}”', style: serif(18, p.text, weight: FontWeight.w600))),
-                    if (b.value > 1) Text('× ${b.value}', style: sans(15, p.textSoft)),
+              for (final b in blessings)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: p.bg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: p.cardBorder),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(
+                      b.gardener
+                          ? '园丁轻声说：'
+                          : (b.country == null || b.country!.isEmpty
+                              ? '一位远方的旅人轻声说：'
+                              : '来自${countryLabel(b.country!)}的旅人轻声说：'),
+                      style: sans(13, p.textSoft),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('“${blessingLabels[b.code] ?? ''}”', style: serif(17, p.text, weight: FontWeight.w600, height: 1.45)),
                   ]),
                 ),
             const SizedBox(height: 20),

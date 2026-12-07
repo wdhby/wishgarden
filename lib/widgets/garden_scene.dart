@@ -28,6 +28,7 @@ class GardenScene extends StatelessWidget {
       final dx = (box.maxWidth - w) / 2, dy = (box.maxHeight - h) / 2;
       final spot = Offset(dx + wishSpotX * w, dy + wishSpotY * h);
       final r = (w * 0.075).clamp(26.0, 60.0);
+      final tagW = (r * 4).clamp(200.0, 260.0);
 
       return Stack(children: [
         Positioned.fill(
@@ -40,9 +41,9 @@ class GardenScene extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: spot.dx - r * 2,
+          left: spot.dx - tagW / 2,
           top: spot.dy - r * 2,
-          width: r * 4,
+          width: tagW,
           height: r * 4 + 34,
           child: Semantics(
             button: true,

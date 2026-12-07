@@ -77,6 +77,22 @@ class Api {
 
 int _i(dynamic v) => (v as num?)?.toInt() ?? 0;
 bool _b(dynamic v) => v == true;
+List<String> _strList(dynamic v) =>
+    ((v as List?) ?? const []).map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+List<BlessingItem> _items(dynamic v) => ((v as List?) ?? const [])
+    .map((e) => BlessingItem.fromJson(Map<String, dynamic>.from(e as Map)))
+    .where((b) => b.code.isNotEmpty)
+    .toList();
+
+/// 收到的一句祝福：只知道来自哪个国家、是不是园丁，不知道是谁
+class BlessingItem {
+  final String? country;
+  final String code;
+  final bool gardener;
+  BlessingItem(this.country, this.code, this.gardener);
+  factory BlessingItem.fromJson(Map<String, dynamic> j) =>
+      BlessingItem(j['country'] as String?, (j['code'] ?? '').toString(), _b(j['gardener']));
+}
 
 class OnboardingStatus {
   final int strangerWaterings;
@@ -101,7 +117,10 @@ class WishSummary {
   final bool gardener24h;
   final bool selfWateredToday;
   final List<String> countriesToday;
+  final List<String> countriesAll;
   final List<MapEntry<String, int>> blessingsToday;
+  final List<BlessingItem> blessingItemsToday;
+  final List<BlessingItem> blessingItemsRecent;
   WishSummary({
     required this.hasWish,
     this.wishId,
@@ -115,10 +134,15 @@ class WishSummary {
     this.gardener24h = false,
     this.selfWateredToday = false,
     this.countriesToday = const [],
+    this.countriesAll = const [],
     this.blessingsToday = const [],
+    this.blessingItemsToday = const [],
+    this.blessingItemsRecent = const [],
   });
 
-  int get blessingCountToday => blessingsToday.fold(0, (a, e) => a + e.value);
+  int get blessingCountToday => blessingItemsToday.isNotEmpty
+      ? blessingItemsToday.length
+      : blessingsToday.fold(0, (a, e) => a + e.value);
   factory WishSummary.fromJson(Map<String, dynamic> j) => WishSummary(
         hasWish: _b(j['has_wish']),
         wishId: j['wish_id'] as String?,
@@ -131,7 +155,10 @@ class WishSummary {
         countriesTotal: _i(j['countries_total']),
         gardener24h: _b(j['gardener_24h']),
         selfWateredToday: _b(j['self_watered_today']),
-        countriesToday: ((j['countries_24h_list'] as List?) ?? const []).map((e) => e.toString()).toList(),
+        countriesToday: _strList(j['countries_24h_list']),
+        countriesAll: _strList(j['countries_total_list']),
+        blessingItemsToday: _items(j['blessing_items_24h']),
+        blessingItemsRecent: _items(j['blessing_items_recent']),
         blessingsToday: ((j['blessings_24h'] as List?) ?? const [])
             .map((e) => Map<String, dynamic>.from(e as Map))
             .map((m) => MapEntry(m['code'].toString(), _i(m['n'])))
