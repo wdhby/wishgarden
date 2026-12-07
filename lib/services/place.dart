@@ -11,7 +11,8 @@ class Place {
   static Future<Place> detect() async {
     var tz = '';
     try {
-      tz = await FlutterTimezone.getLocalTimezone();
+      final info = await FlutterTimezone.getLocalTimezone();
+      tz = info.identifier;
     } catch (_) {}
     final city = tz.contains('/') ? tz.split('/').last.replaceAll('_', ' ') : '';
     final country = ui.PlatformDispatcher.instance.locale.countryCode ?? '';
