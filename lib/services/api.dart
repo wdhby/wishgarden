@@ -184,5 +184,7 @@ String friendlyError(Object e) {
   if (e is AuthException || msg.contains('SocketException') || msg.contains('Failed host lookup')) {
     return '连不上花园，请检查网络后再试。';
   }
-  return '出了点问题，请稍后再试。';
+  final code = e is PostgrestException ? (e.code ?? '') : e.runtimeType.toString();
+  final short = msg.length > 120 ? '${msg.substring(0, 120)}…' : msg;
+  return '出了点问题，请稍后再试。\n（$code $short）';
 }
