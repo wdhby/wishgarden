@@ -13,7 +13,7 @@ dependencies:
   flutter_secure_storage: ^9.2.2  # 愿望文字只存在本机（iOS 钥匙串 / Android 加密存储）
   shared_preferences: ^2.3.2      # 声音开关等设置
   just_audio: ^0.9.42             # 背景音乐循环与音效
-  flutter_timezone: ^3.0.1        # 从时区取城市，不申请定位权限
+  flutter_timezone: ^5.1.1        # 从时区取城市，不申请定位权限
   google_fonts: ^6.2.1            # Noto Serif SC / Noto Sans SC
   url_launcher: ^6.3.0            # 求助热线一键拨打
 
