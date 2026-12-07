@@ -3,6 +3,8 @@
 class AppConfig {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  /// 编译时由 GitHub Actions 传入本次提交的编号，显示在设置页底部
+  static const buildVersion = String.fromEnvironment('BUILD_VERSION', defaultValue: 'dev');
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   /// 新用户种下自己的愿望之前，要先为别人浇几次水（服务器端同样校验）

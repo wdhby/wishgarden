@@ -8,13 +8,17 @@ class GardenScene extends StatelessWidget {
   final bool night;
   final bool hasWish;
   final String label;
-  final VoidCallback onTapWish;
+  final VoidCallback? onTapWish;
+
+  /// 左右镜像：用来表现“另一座花园”，布局和自己的不一样
+  final bool mirrored;
   const GardenScene({
     super.key,
     required this.night,
     required this.hasWish,
     required this.label,
     required this.onTapWish,
+    this.mirrored = false,
   });
 
   @override
@@ -26,7 +30,7 @@ class GardenScene extends StatelessWidget {
           .reduce((a, b) => a > b ? a : b);
       final w = gardenImageWidth * scale, h = gardenImageHeight * scale;
       final dx = (box.maxWidth - w) / 2, dy = (box.maxHeight - h) / 2;
-      final spot = Offset(dx + wishSpotX * w, dy + wishSpotY * h);
+      final spot = Offset(dx + (mirrored ? 1 - wishSpotX : wishSpotX) * w, dy + wishSpotY * h);
       final r = (w * 0.075).clamp(26.0, 60.0);
       final tagW = (r * 4).clamp(200.0, 260.0);
 
@@ -36,7 +40,11 @@ class GardenScene extends StatelessWidget {
             color: p.bg,
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 800),
-              child: Image.asset(gardenImage(night), key: ValueKey(night), fit: BoxFit.cover),
+              child: Transform.flip(
+                key: ValueKey(night),
+                flipX: mirrored,
+                child: Image.asset(gardenImage(night), fit: BoxFit.cover, width: double.infinity, height: double.infinity),
+              ),
             ),
           ),
         ),
@@ -53,7 +61,7 @@ class GardenScene extends StatelessWidget {
               onTap: onTapWish,
               child: Column(children: [
                 SizedBox(width: r * 4, height: r * 4, child: _Glow(radius: r, lit: hasWish)),
-                _Tag(label, p),
+                if (label.isNotEmpty) _Tag(label, p),
               ]),
             ),
           ),

@@ -38,6 +38,7 @@ jobs:
           --base-href "/${{ github.event.repository.name }}/"
           --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}
           --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          --dart-define=BUILD_VERSION=${{ github.sha }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
@@ -76,6 +77,7 @@ jobs:
           flutter build apk --release
           --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}
           --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          --dart-define=BUILD_VERSION=${{ github.sha }}
       - uses: actions/upload-artifact@v4
         with:
           name: wishgarden-android-apk

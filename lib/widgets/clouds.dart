@@ -7,30 +7,46 @@ import '../services/sound.dart';
 
 /// 穿过云雾：云从四周涌来遮住画面，新的花园在云后面出现，云再向外散开。
 /// 前进（去别人的花园）和返回都用它。
-Route<T> cloudRoute<T>(Widget page) {
-  return PageRouteBuilder<T>(
-    opaque: false,
-    transitionDuration: const Duration(milliseconds: 1900),
-    reverseTransitionDuration: const Duration(milliseconds: 1500),
-    pageBuilder: (_, __, ___) => page,
-    transitionsBuilder: (context, animation, _, child) {
-      return AnimatedBuilder(
-        animation: animation,
-        child: child,
-        builder: (context, child) {
-          final t = animation.value;
-          // 新页面在云最浓的时候才出现
-          final show = ((t - 0.42) / 0.16).clamp(0.0, 1.0);
-          return Stack(fit: StackFit.expand, children: [
-            Opacity(opacity: show, child: child),
-            IgnorePointer(
-              child: CustomPaint(painter: _CloudPainter(t, isNightNow())),
-            ),
-          ]);
-        },
-      );
-    },
-  );
+Route<T> cloudRoute<T>(Widget page) => _CloudRoute<T>(page);
+
+class _CloudRoute<T> extends PageRouteBuilder<T> {
+  _CloudRoute(Widget page)
+      : super(
+          opaque: false,
+          transitionDuration: const Duration(milliseconds: 1900),
+          reverseTransitionDuration: const Duration(milliseconds: 1500),
+          pageBuilder: (_, __, ___) => page,
+          transitionsBuilder: (context, animation, _, child) {
+            return AnimatedBuilder(
+              animation: animation,
+              child: child,
+              builder: (context, child) {
+                final t = animation.value;
+                // 新页面在云最浓的时候才出现
+                final show = ((t - 0.42) / 0.16).clamp(0.0, 1.0);
+                return Stack(fit: StackFit.expand, children: [
+                  Opacity(opacity: show, child: child),
+                  IgnorePointer(
+                    child: CustomPaint(painter: _CloudPainter(t, isNightNow())),
+                  ),
+                ]);
+              },
+            );
+          },
+        );
+
+  /// 系统开了“减少动态效果”时，Flutter 会把动画压缩到原来的 1/20（不到 0.1 秒，看起来就像没有动画）。
+  /// 穿过云雾是这个 App 的核心体验，所以这里保留原来的时长。
+  @override
+  AnimationController createAnimationController() {
+    return AnimationController(
+      duration: transitionDuration,
+      reverseDuration: reverseTransitionDuration,
+      debugLabel: 'cloud',
+      vsync: navigator!,
+      animationBehavior: AnimationBehavior.preserve,
+    );
+  }
 }
 
 /// 推入一个云雾页面，并播放风声

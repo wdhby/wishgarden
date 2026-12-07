@@ -6,8 +6,10 @@ import '../services/sound.dart';
 import '../theme.dart';
 import '../widgets/clouds.dart';
 import '../widgets/common.dart';
+import '../widgets/garden_scene.dart';
 
-/// 穿过云雾后来到的陌生人花园：看到 TA 的愿望花（看不到写了什么），浇水，再从预设的话里送一句祝福。
+/// 穿过云雾后来到的陌生人花园：一座镜像的花园，长椅旁亮着 TA 的愿望光。
+/// 点光可以看 TA 的愿望花特写（看不到写了什么）。先选一句祝福（可不选），再浇水。
 class VisitScreen extends StatefulWidget {
   /// 这一趟里已经去过、跳过的愿望，不再分配
   final List<String> visited;
@@ -22,7 +24,7 @@ class _VisitScreenState extends State<VisitScreen> {
   bool _loading = true;
   bool _watered = false;
   bool _busy = false;
-  String? _picked; // 浇水前选中的那句（可以不选）
+  String? _picked; // 选中的那句（只是选中，不会马上送出）
   String? _blessing; // 已经送出的那句
   bool _blessBusy = false;
   int _todayCount = 0;
@@ -36,7 +38,7 @@ class _VisitScreenState extends State<VisitScreen> {
 
   Future<void> _load() async {
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object?>([
         Api.nextWishToWater(exclude: widget.visited),
         Api.onboardingStatus(),
       ]);
@@ -66,7 +68,7 @@ class _VisitScreenState extends State<VisitScreen> {
           await Api.blessWish(w.wishId, _picked!);
           sent = _picked;
         } catch (_) {
-          // 祝福没送出去也不影响浇水；用户还可以再点一次
+          // 祝福没送出去不影响浇水；下面会出现“送出这句祝福”可以再试
         }
       }
       final o = await Api.onboardingStatus();
@@ -84,9 +86,10 @@ class _VisitScreenState extends State<VisitScreen> {
     }
   }
 
-  Future<void> _bless(String code) async {
+  Future<void> _sendBlessing() async {
     final w = _wish;
-    if (w == null || _blessBusy) return;
+    final code = _picked;
+    if (w == null || code == null || _blessBusy) return;
     setState(() => _blessBusy = true);
     try {
       await Api.blessWish(w.wishId, code);
@@ -109,6 +112,44 @@ class _VisitScreenState extends State<VisitScreen> {
     Navigator.of(context).pop();
   }
 
+  void _showFlower() {
+    final w = _wish;
+    if (w == null) return;
+    final p = Palette(_night);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: p.card,
+      showDragHandle: true,
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: SizedBox(
+                height: 280,
+                width: 280 * 3 / 4,
+                child: Image.asset(plotImage(w.stage, _night), fit: BoxFit.cover),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text('玻璃罐紧闭着。你看不到 TA 许了什么，TA 也不会知道你是谁。',
+                textAlign: TextAlign.center, style: sans(15, p.text)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  String _title(StrangerWish w) {
+    final hasCountry = (w.countryCode ?? '').isNotEmpty;
+    final hasCity = (w.city ?? '').trim().isNotEmpty;
+    if (hasCountry && hasCity) return '来自${countryLabel(w.countryCode!)} · ${cityLabel(w.city)}的花园';
+    if (hasCountry) return '来自${countryLabel(w.countryCode!)}的花园';
+    if (hasCity) return '来自${cityLabel(w.city)}的花园';
+    return '一座远方的花园';
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = Palette(_night);
@@ -121,112 +162,30 @@ class _VisitScreenState extends State<VisitScreen> {
       backgroundColor: p.bg,
       body: Stack(children: [
         Positioned.fill(
-          child: ColoredBox(
-            color: p.bg,
-            child: w == null
-                ? Image.asset(gardenImage(_night), fit: BoxFit.cover)
-                : Image.asset(plotImage(w.stage, _night), fit: BoxFit.cover),
+          child: GardenScene(
+            night: _night,
+            mirrored: true,
+            hasWish: w != null,
+            label: w == null ? '' : 'TA 的愿望 · 点一下看看',
+            onTapWish: w == null ? null : _showFlower,
           ),
         ),
         SafeArea(
-          // 屏幕矮时可以上下滑动，不会挤出界
           child: LayoutBuilder(
             builder: (context, box) => SingleChildScrollView(
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: box.maxHeight),
-                child: IntrinsicHeight(
-                  child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              TextButton.icon(
-                onPressed: _home,
-                icon: Icon(Icons.arrow_back, color: p.text, size: 20),
-                label: Text('回到我的花园', style: sans(15, p.text, weight: FontWeight.w600)),
-              ),
-              if (!_loading && w != null)
-                _card(p, [
-                  Text('${cityLabel(w.city)}的花园', style: serif(24, p.text)),
-                  const SizedBox(height: 2),
-                  Text(
-                    '愿望种下第 ${w.dayNumber} 天 · ${categoryLabel(w.category)} · '
-                    '${_watered ? (w.watered24h == 0 ? '你是今天第一个来的人' : '今天你也来过了') : (w.watered24h == 0 ? '今天还没人来过' : '今天已有 ${w.watered24h} 人来过')}',
-                    style: sans(14, p.textSoft),
-                  ),
-                  const SizedBox(height: 6),
-                  Text('你看不到 TA 许了什么，TA 也不会知道你是谁。', style: sans(14, p.text)),
-                ]),
-              const Spacer(),
-              if (_loading)
-                const SizedBox.shrink()
-              else if (w == null)
-                _card(p, [
-                  Text('每座花园今天都有人陪着了', style: serif(22, p.text)),
-                  const SizedBox(height: 4),
-                  Text('过一会儿再来看看。', style: sans(15, p.textSoft)),
-                ])
-              else
-                _card(p, [
-                  Text(
-                    _blessing != null
-                        ? '你的祝福已经送到了'
-                        : (_watered ? '想送 TA 一句祝福吗？' : '选一句祝福，随水滴一起留下（可以不选）'),
-                    style: sans(15, p.text, weight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    for (final e in blessingLabels.entries)
-                      ChoiceChip(
-                        label: Text(e.value),
-                        selected: (_blessing ?? _picked) == e.key,
-                        onSelected: _blessBusy || _blessing != null
-                            ? null
-                            : (_) {
-                                if (_watered) {
-                                  _bless(e.key);
-                                } else {
-                                  setState(() => _picked = _picked == e.key ? null : e.key);
-                                }
-                              },
-                        labelStyle: sans(13.5, (_blessing ?? _picked) == e.key ? Colors.white : Palette.ink,
-                            weight: FontWeight.w500),
-                        selectedColor: Palette.navy,
-                        disabledColor: Colors.white,
-                        backgroundColor: Colors.white,
-                        showCheckmark: false,
-                        visualDensity: VisualDensity.compact,
-                        shape: const StadiumBorder(),
-                      ),
-                  ]),
-                  if (_blessing != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text('TA 会在自己的花园里看到这句话，只知道它来自远方。', style: sans(13, p.textSoft)),
-                    ),
-                ]),
-              const SizedBox(height: 12),
-              if (mustWaterMore && !_loading)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8, left: 4),
-                  child: Text(
-                    '再陪 ${(AppConfig.waterBeforePlanting - (o?.strangerWaterings ?? 0)).clamp(1, 99)} 个陌生人，就可以回去种下自己的愿望。',
-                    style: sans(14, p.text, weight: FontWeight.w500),
-                  ),
-                ),
-              if (readyToPlant) ...[
-                PrimaryButton('回到我的花园，种下愿望', onPressed: _home, p: p),
-                const SizedBox(height: 12),
-              ],
-              if (w != null && !_loading) ...[
-                if (!_watered)
-                  PrimaryButton(_picked == null ? '只浇水' : '浇水并送出这句祝福',
-                      onPressed: _water, background: Palette.water, p: p, busy: _busy)
-                else
-                  Text(_todayCount > 0 ? '  今天你已经陪了 $_todayCount 个人' : '', style: sans(14, p.textSoft)),
-                const SizedBox(height: 12),
-                SecondaryButton('穿过云雾，去下一座花园', onPressed: _next, p: p),
-              ] else if (!_loading)
-                SecondaryButton('回到我的花园', onPressed: _home, p: p),
-            ]),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _top(p, w),
+                      // 中间留出来，看得到花园里 TA 的愿望光
+                      const SizedBox(height: 160),
+                      _bottom(p, w, o, mustWaterMore, readyToPlant),
+                    ],
                   ),
                 ),
               ),
@@ -234,6 +193,127 @@ class _VisitScreenState extends State<VisitScreen> {
           ),
         ),
       ]),
+    );
+  }
+
+  Widget _top(Palette p, StrangerWish? w) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      TextButton.icon(
+        onPressed: _home,
+        icon: Icon(Icons.arrow_back, color: p.text, size: 20),
+        label: Text('回到我的花园', style: sans(15, p.text, weight: FontWeight.w600)),
+      ),
+      if (!_loading && w != null)
+        _card(p, [
+          Text(_title(w), style: serif(21, p.text)),
+          const SizedBox(height: 2),
+          Text(
+            '愿望种下第 ${w.dayNumber} 天 · ${categoryLabel(w.category)} · '
+            '${_watered ? (w.watered24h == 0 ? '你是今天第一个来的人' : '今天你也来过了') : (w.watered24h == 0 ? '今天还没人来过' : '今天已有 ${w.watered24h} 人来过')}',
+            style: sans(13.5, p.textSoft),
+          ),
+        ]),
+    ]);
+  }
+
+  Widget _bottom(Palette p, StrangerWish? w, OnboardingStatus? o, bool mustWaterMore, bool readyToPlant) {
+    if (_loading) return const SizedBox.shrink();
+    if (w == null) {
+      return Column(children: [
+        _card(p, [
+          Text('每座花园今天都有人陪着了', style: serif(22, p.text)),
+          const SizedBox(height: 4),
+          Text('过一会儿再来看看。', style: sans(15, p.textSoft)),
+        ]),
+        const SizedBox(height: 12),
+        SecondaryButton('回到我的花园', onPressed: _home, p: p),
+      ]);
+    }
+
+    final String heading;
+    if (_blessing != null) {
+      heading = '你的祝福已经送到了';
+    } else if (_watered) {
+      heading = '想送 TA 一句祝福吗？';
+    } else {
+      heading = '选一句祝福，随水滴一起留下（可以不选）';
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _card(p, [
+        Text(heading, style: sans(15, p.text, weight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        // 一行横向滑动的祝福卡：点一下只是选中，不会马上送出，避免误触
+        SizedBox(
+          height: 84,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final e in blessingLabels.entries) _blessingCard(p, e.key, e.value),
+            ],
+          ),
+        ),
+        if (_blessing != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('TA 会在自己的花园里看到这句话，只知道它来自远方。', style: sans(13, p.textSoft)),
+          ),
+      ]),
+      const SizedBox(height: 12),
+      if (mustWaterMore)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8, left: 4),
+          child: Text(
+            '再陪 ${(AppConfig.waterBeforePlanting - (o?.strangerWaterings ?? 0)).clamp(1, 99)} 个陌生人，就可以回去种下自己的愿望。',
+            style: sans(14, p.text, weight: FontWeight.w500),
+          ),
+        ),
+      if (readyToPlant) ...[
+        PrimaryButton('回到我的花园，种下愿望', onPressed: _home, p: p),
+        const SizedBox(height: 12),
+      ],
+      if (!_watered)
+        PrimaryButton(_picked == null ? '只浇水' : '浇水并送出这句祝福',
+            onPressed: _water, background: Palette.water, p: p, busy: _busy)
+      else if (_blessing == null && _picked != null)
+        PrimaryButton('送出这句祝福', onPressed: _sendBlessing, p: p, busy: _blessBusy)
+      else if (_todayCount > 0)
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Text('今天你已经陪了 $_todayCount 个人', style: sans(14, p.text)),
+        ),
+      const SizedBox(height: 12),
+      SecondaryButton('穿过云雾，去下一座花园', onPressed: _next, p: p),
+    ]);
+  }
+
+  Widget _blessingCard(Palette p, String code, String text) {
+    final selected = (_blessing ?? _picked) == code;
+    final locked = _blessing != null;
+    return Padding(
+      padding: const EdgeInsets.only(right: 10),
+      child: Material(
+        color: selected ? Palette.navy : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: locked ? null : () => setState(() => _picked = _picked == code ? null : code),
+          child: Container(
+            width: 156,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: selected ? Palette.navy : const Color(0xFFD9CDB6), width: 1.5),
+            ),
+            child: Text(
+              text,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: sans(14, selected ? Colors.white : Palette.ink, weight: FontWeight.w500, height: 1.4),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

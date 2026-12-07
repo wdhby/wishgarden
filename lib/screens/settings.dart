@@ -94,6 +94,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: Text('删除我的全部数据', style: sans(16, p.text)),
           onTap: _deleteAll,
         ),
+        const SizedBox(height: 24),
+        Center(child: Text('版本 ${AppConfig.buildVersion.length > 7 ? AppConfig.buildVersion.substring(0, 7) : AppConfig.buildVersion}', style: sans(12, p.textSoft))),
       ]),
     );
   }
