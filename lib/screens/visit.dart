@@ -29,7 +29,6 @@ class _VisitScreenState extends State<VisitScreen> {
   String? _blessing; // 已经送出的那句
   bool _blessBusy = false;
   int _todayCount = 0;
-  OnboardingStatus? _o;
 
   @override
   void initState() {
@@ -39,14 +38,10 @@ class _VisitScreenState extends State<VisitScreen> {
 
   Future<void> _load() async {
     try {
-      final results = await Future.wait<Object?>([
-        Api.nextWishToWater(exclude: widget.visited),
-        Api.onboardingStatus(),
-      ]);
+      final w = await Api.nextWishToWater(exclude: widget.visited);
       if (!mounted) return;
       setState(() {
-        _wish = results[0] as StrangerWish?;
-        _o = results[1] as OnboardingStatus;
+        _wish = w;
         _loading = false;
       });
     } catch (e) {
@@ -72,13 +67,11 @@ class _VisitScreenState extends State<VisitScreen> {
           // 祝福没送出去不影响浇水；下面会出现“送出这句祝福”可以再试
         }
       }
-      final o = await Api.onboardingStatus();
       if (!mounted) return;
       setState(() {
         _watered = true;
         _blessing = sent;
         _todayCount = r.strangersWateredToday;
-        _o = o;
       });
     } catch (e) {
       if (mounted) showMessage(context, friendlyError(e));
@@ -155,9 +148,6 @@ class _VisitScreenState extends State<VisitScreen> {
   Widget build(BuildContext context) {
     final p = Palette(_night);
     final w = _wish;
-    final o = _o;
-    final mustWaterMore = o != null && !o.hasGrowingWish && !o.canPlant;
-    final readyToPlant = o != null && !o.hasGrowingWish && o.canPlant && _watered;
 
     return Scaffold(
       backgroundColor: p.bg,
@@ -187,7 +177,7 @@ class _VisitScreenState extends State<VisitScreen> {
                       _top(p, w),
                       // 中间留出来，看得到花园里 TA 的愿望光
                       const SizedBox(height: 160),
-                      _bottom(p, w, o, mustWaterMore, readyToPlant),
+                      _bottom(p, w),
                     ],
                   ),
                 ),
@@ -219,7 +209,7 @@ class _VisitScreenState extends State<VisitScreen> {
     ]);
   }
 
-  Widget _bottom(Palette p, StrangerWish? w, OnboardingStatus? o, bool mustWaterMore, bool readyToPlant) {
+  Widget _bottom(Palette p, StrangerWish? w) {
     if (_loading) return const SizedBox.shrink();
     if (w == null) {
       return Column(children: [
@@ -263,18 +253,6 @@ class _VisitScreenState extends State<VisitScreen> {
           ),
       ]),
       const SizedBox(height: 12),
-      if (mustWaterMore)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8, left: 4),
-          child: Text(
-            '再陪 ${(AppConfig.waterBeforePlanting - (o?.strangerWaterings ?? 0)).clamp(1, 99)} 个陌生人，就可以回去种下自己的愿望。',
-            style: sans(14, p.text, weight: FontWeight.w500),
-          ),
-        ),
-      if (readyToPlant) ...[
-        PrimaryButton('回到我的花园，种下愿望', onPressed: _home, p: p),
-        const SizedBox(height: 12),
-      ],
       if (!_watered)
         PrimaryButton(_picked == null ? '只浇水' : '浇水并送出这句祝福',
             onPressed: _water, background: Palette.water, p: p, busy: _busy)

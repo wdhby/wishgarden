@@ -25,7 +25,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   WishSummary? _s;
-  OnboardingStatus? _o;
   String? _error;
   bool _night = isNightNow();
   int _seenBefore = 1 << 30; // 上次打开时已经有几位访客：之后来的人开出的小花会“长出来”
@@ -52,13 +51,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _load({bool first = false}) async {
     try {
       final s = await Api.myWishSummary();
-      final o = s.hasWish ? null : await Api.onboardingStatus();
       if (!mounted) return;
       final night = isNightNow();
       if (night != _night) Sound.playMusicFor(night: night);
       setState(() {
         _s = s;
-        _o = o;
         _error = null;
         _night = night;
       });
@@ -89,13 +86,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _load();
       return;
     }
-    final o = _o;
-    if (o != null && o.canPlant) {
-      _plant();
-    } else {
-      final left = (AppConfig.waterBeforePlanting - (o?.strangerWaterings ?? 0)).clamp(1, 99);
-      showMessage(context, '这里留给你的愿望。先去别人的花园陪 $left 个陌生人，就可以种下了。');
-    }
+    _plant();
   }
 
   Future<void> _plant() async {
@@ -112,7 +103,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final p = Palette(_night);
     final s = _s;
-    final o = _o;
     final hasWish = s?.hasWish == true;
 
     String headline;
@@ -132,10 +122,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       sub = parts.join(' · ');
     } else {
       headline = '这是你的花园';
-      sub = (o?.canPlant ?? false)
-          ? '长椅旁的位置留给你的愿望，点它就可以种下。'
-          : '长椅旁的位置留给你的愿望。先去别人的花园陪 '
-              '${(AppConfig.waterBeforePlanting - (o?.strangerWaterings ?? 0)).clamp(1, 99)} 个陌生人吧。';
+      sub = '长椅旁的位置留给你的愿望，点它就可以种下。';
     }
 
     return Scaffold(
@@ -189,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: Column(children: [
-                  if (!hasWish && (o?.canPlant ?? false)) ...[
+                  if (!hasWish) ...[
                     PrimaryButton('在长椅旁种下我的愿望', onPressed: _plant, p: p),
                     const SizedBox(height: 12),
                     SecondaryButton('穿过云雾，去别人的花园', onPressed: _visit, p: p),

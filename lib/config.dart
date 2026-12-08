@@ -7,8 +7,6 @@ class AppConfig {
   static const buildVersion = String.fromEnvironment('BUILD_VERSION', defaultValue: 'dev');
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
-  /// 新用户种下自己的愿望之前，要先为别人浇几次水（服务器端同样校验）
-  static const waterBeforePlanting = 3;
 }
 
 /// 本地时间 06:00–18:59 为白天
