@@ -11,6 +11,9 @@ class Place {
   final String country;
   const Place(this.city, this.country);
 
+  /// 最近一次推出的国家代码（App 启动时就会算一次），求助热线按它来选
+  static String? lastCountry;
+
   static Future<Place> detect() async {
     var tz = '';
     try {
@@ -19,6 +22,7 @@ class Place {
     } catch (_) {}
     final city = tz.contains('/') ? tz.split('/').last.replaceAll('_', ' ') : '';
     final country = tzCountry[tz] ?? ui.PlatformDispatcher.instance.locale.countryCode ?? '';
+    if (country.isNotEmpty) lastCountry = country;
     return Place(city, country);
   }
 }

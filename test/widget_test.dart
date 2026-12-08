@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wishgarden/config.dart';
 import 'package:wishgarden/services/crisis.dart';
+import 'package:wishgarden/services/place.dart';
 import 'package:wishgarden/services/tz_country.dart';
 
 void main() {
@@ -28,5 +29,12 @@ void main() {
     expect(tzCountry['Europe/London'], 'GB');
     expect(tzCountry['Asia/Shanghai'], 'CN');
     expect(tzCountry['America/New_York'], 'US');
+  });
+
+  test('热线按时区国家选，不看语言设置', () {
+    Place.lastCountry = 'GB';
+    expect(Crisis.helplines().first.dial, '116123');
+    Place.lastCountry = 'CN';
+    expect(Crisis.helplines().first.dial, '12356');
   });
 }
