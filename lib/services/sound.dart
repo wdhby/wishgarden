@@ -23,7 +23,7 @@ class Sound {
         _track = track;
         await _music.setAsset(track);
         await _music.setLoopMode(LoopMode.one);
-        await _music.setVolume(0.6);
+        await _music.setVolume(1.0); // 音乐文件已统一到 -16 LUFS
       }
       if (!_music.playing) {
         // play() 在播放结束才返回，所以不 await；网页上被浏览器拦截时安静失败，等用户第一次触摸再试
@@ -63,7 +63,7 @@ class Sound {
     if (!LocalStore.sfxOn) return;
     try {
       await _sfx.setAsset('assets/audio/sfx_$name.mp3');
-      await _sfx.setVolume(0.9);
+      await _sfx.setVolume(0.7); // 音效比音乐轻约 7 dB
       _sfx.play().catchError((_) {});
     } catch (_) {}
   }
@@ -75,7 +75,7 @@ class Sound {
     try {
       await _music.pause();
       await _moment.setAsset('assets/audio/music_bloom.mp3');
-      await _moment.setVolume(0.8);
+      await _moment.setVolume(1.0);
       _moment.play().then((_) => playMusicFor(night: night)).catchError((_) {});
     } catch (_) {}
   }

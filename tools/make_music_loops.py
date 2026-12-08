@@ -1,4 +1,4 @@
-"""把背景音乐处理成 App 用的版本：降到背景响度、去掉淡出、做首尾无缝循环；Waking 降半音到 G 大调。"""
+"""把背景音乐处理成 App 用的版本：统一到手机上听得清的响度（-16 LUFS）、去掉淡出、做首尾无缝循环；Waking 降半音到 G 大调。"""
 # 用法：python3 tools/make_music_loops.py <素材文件夹>   需要 ffmpeg（带 rubberband）、numpy
 import numpy as np, subprocess, os, sys
 SR=44100
@@ -38,11 +38,11 @@ for src,dst,semi in jobs:
         shifted=TMP+'shift.wav'
         ff(['-i',path,'-af',f'rubberband=pitch={2**(semi/12):.6f}:pitchq=quality','-ar',str(SR),shifted]); path=shifted
     norm=TMP+'norm.wav'
-    ff(['-i',path,'-af','loudnorm=I=-24:TP=-3:LRA=11','-ar',str(SR),norm])   # 背景音乐：比流行歌母带低约 10 dB
+    ff(['-i',path,'-af','loudnorm=I=-16:TP=-1.5:LRA=11','-ar',str(SR),norm])   # 手机外放常用响度；音效会比它轻
     y,(a,b)=make_loop(load(norm))
     save(y, OUT+dst)
     print(dst, f'kept {a:.1f}s–{b:.1f}s, loop length {len(y)/SR:.1f}s')
 
 # 开花时刻：一次性播放，不循环
-ff(['-i',SRC+'The_Gilded_Horizon.mp3','-af','loudnorm=I=-20:TP=-2:LRA=11,afade=t=out:st=55:d=6','-ar',str(SR),'-codec:a','libmp3lame','-b:a','160k',OUT+'music_bloom.mp3'])
+ff(['-i',SRC+'The_Gilded_Horizon.mp3','-af','loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=out:st=55:d=6','-ar',str(SR),'-codec:a','libmp3lame','-b:a','160k',OUT+'music_bloom.mp3'])
 print('music_bloom.mp3 done')
