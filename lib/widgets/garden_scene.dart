@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../config.dart';
 import '../theme.dart';
+import 'garden_life.dart';
 
 /// 我的花园：整张花园图铺满屏幕，在长椅旁的石台上放一个会呼吸的光点，点它就打开我的愿望。
 class GardenScene extends StatelessWidget {
@@ -12,6 +13,9 @@ class GardenScene extends StatelessWidget {
 
   /// 左右镜像：用来表现“另一座花园”，布局和自己的不一样
   final bool mirrored;
+
+  /// 来访留下的痕迹：小花、纸灯、小旗
+  final GardenTraces traces;
   const GardenScene({
     super.key,
     required this.night,
@@ -19,6 +23,7 @@ class GardenScene extends StatelessWidget {
     required this.label,
     required this.onTapWish,
     this.mirrored = false,
+    this.traces = GardenTraces.none,
   });
 
   @override
@@ -34,20 +39,18 @@ class GardenScene extends StatelessWidget {
       final r = (w * 0.075).clamp(26.0, 60.0);
       final tagW = (r * 4).clamp(200.0, 260.0);
 
-      return Stack(children: [
-        Positioned.fill(
-          child: ColoredBox(
-            color: p.bg,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 800),
-              child: Transform.flip(
-                key: ValueKey(night),
-                flipX: mirrored,
-                child: Image.asset(gardenImage(night), fit: BoxFit.cover, width: double.infinity, height: double.infinity),
-              ),
-            ),
+      final background = ColoredBox(
+        color: p.bg,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 800),
+          child: Transform.flip(
+            key: ValueKey(night),
+            flipX: mirrored,
+            child: Image.asset(gardenImage(night), fit: BoxFit.cover, width: double.infinity, height: double.infinity),
           ),
         ),
+      );
+      final spotWidget = Stack(children: [
         Positioned(
           left: spot.dx - tagW / 2,
           top: spot.dy - r * 2,
@@ -67,6 +70,13 @@ class GardenScene extends StatelessWidget {
           ),
         ),
       ]);
+      return GardenLife(
+        map: GardenMap(dx, dy, w, h, mirrored),
+        night: night,
+        traces: traces,
+        background: background,
+        foreground: spotWidget,
+      );
     });
   }
 }

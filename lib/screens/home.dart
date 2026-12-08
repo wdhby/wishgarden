@@ -7,6 +7,7 @@ import '../services/sound.dart';
 import '../theme.dart';
 import '../widgets/clouds.dart';
 import '../widgets/common.dart';
+import '../widgets/garden_life.dart';
 import '../widgets/garden_scene.dart';
 import '../widgets/wish_sheet.dart';
 import 'plant.dart';
@@ -27,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   OnboardingStatus? _o;
   String? _error;
   bool _night = isNightNow();
+  int _seenBefore = 1 << 30; // 上次打开时已经有几位访客：之后来的人开出的小花会“长出来”
 
   @override
   void initState() {
@@ -63,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (s.hasWish) {
         // 有新的陌生人来过：远处一声小钟
         final seen = LocalStore.lastSeenVisitors(s.wishId!);
+        if (first) setState(() => _seenBefore = seen);
         if (s.visitorsTotal > seen) {
           if (!first || seen > 0 || !widget.justPlanted) Sound.sfx('visit');
           LocalStore.setLastSeenVisitors(s.wishId!, s.visitorsTotal);
@@ -146,6 +149,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ? '种下愿望'
                 : ((s?.blessingCountToday ?? 0) > 0 ? '我的愿望 · ${s?.blessingCountToday} 句新祝福' : '我的愿望'),
             onTapWish: _tapWishSpot,
+            traces: hasWish
+                ? GardenTraces(
+                    flowers: s!.visitorsTotal,
+                    newFrom: _seenBefore,
+                    lanterns: s!.blessingItemsRecent,
+                    countries: s!.countriesAll,
+                  )
+                : GardenTraces.none,
           ),
         ),
         SafeArea(

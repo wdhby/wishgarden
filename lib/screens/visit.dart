@@ -6,6 +6,7 @@ import '../services/sound.dart';
 import '../theme.dart';
 import '../widgets/clouds.dart';
 import '../widgets/common.dart';
+import '../widgets/garden_life.dart';
 import '../widgets/garden_scene.dart';
 
 /// 穿过云雾后来到的陌生人花园：一座镜像的花园，长椅旁亮着 TA 的愿望光。
@@ -168,6 +169,8 @@ class _VisitScreenState extends State<VisitScreen> {
             hasWish: w != null,
             label: w == null ? '' : 'TA 的愿望',
             onTapWish: w == null ? null : _showFlower,
+            // 别人的花园：按 TA 的愿望长到第几阶段，开出相应多的小花（看不到 TA 收到的祝福）
+            traces: GardenTraces(flowers: const [0, 0, 3, 8, 16, 24].elementAt((w?.stage ?? 0).clamp(0, 5))),
           ),
         ),
         SafeArea(

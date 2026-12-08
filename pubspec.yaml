@@ -16,6 +16,7 @@ dependencies:
   flutter_timezone: ^5.1.1        # 从时区取城市，不申请定位权限
   google_fonts: ^6.2.1            # Noto Serif SC / Noto Sans SC
   url_launcher: ^6.3.0            # 求助热线一键拨打
+  sensors_plus: ^7.1.1            # 手机倾斜时花园微微移动
 
 dev_dependencies:
   flutter_test:

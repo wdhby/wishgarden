@@ -97,6 +97,7 @@ jobs:
       - name: 应用名称和图标
         run: |
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 愿园" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSMotionUsageDescription string 手机倾斜时，花园会跟着微微移动。" ios/Runner/Info.plist || true
           ICON=ios/Runner/Assets.xcassets/AppIcon.appiconset
           rm -f $ICON/*.png
           cp ios_assets/AppIcon-1024.png $ICON/AppIcon-1024.png
