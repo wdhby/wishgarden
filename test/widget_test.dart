@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wishgarden/config.dart';
 import 'package:wishgarden/services/crisis.dart';
+import 'package:wishgarden/services/tz_country.dart';
 
 void main() {
   test('危机词识别：中英文都能识别，普通愿望不误报', () {
@@ -21,5 +22,11 @@ void main() {
   test('地块图片路径', () {
     expect(plotImage(3, false), 'assets/images/plot_day_3.jpg');
     expect(plotImage(9, true), 'assets/images/plot_night_5.jpg');
+  });
+
+  test('时区推国家：伦敦是英国，上海是中国', () {
+    expect(tzCountry['Europe/London'], 'GB');
+    expect(tzCountry['Asia/Shanghai'], 'CN');
+    expect(tzCountry['America/New_York'], 'US');
   });
 }

@@ -166,7 +166,7 @@ class _VisitScreenState extends State<VisitScreen> {
             night: _night,
             mirrored: true,
             hasWish: w != null,
-            label: w == null ? '' : 'TA 的愿望 · 点一下看看',
+            label: w == null ? '' : 'TA 的愿望',
             onTapWish: w == null ? null : _showFlower,
           ),
         ),
@@ -245,7 +245,7 @@ class _VisitScreenState extends State<VisitScreen> {
         const SizedBox(height: 10),
         // 一行横向滑动的祝福卡：点一下只是选中，不会马上送出，避免误触
         SizedBox(
-          height: 84,
+          height: 96,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
@@ -299,8 +299,8 @@ class _VisitScreenState extends State<VisitScreen> {
           borderRadius: BorderRadius.circular(16),
           onTap: locked ? null : () => setState(() => _picked = _picked == code ? null : code),
           child: Container(
-            width: 156,
-            padding: const EdgeInsets.all(12),
+            width: 196,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: selected ? Palette.navy : const Color(0xFFD9CDB6), width: 1.5),
@@ -308,7 +308,6 @@ class _VisitScreenState extends State<VisitScreen> {
             child: Text(
               text,
               maxLines: 3,
-              overflow: TextOverflow.ellipsis,
               style: sans(14, selected ? Colors.white : Palette.ink, weight: FontWeight.w500, height: 1.4),
             ),
           ),
