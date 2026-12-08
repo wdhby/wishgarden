@@ -1,113 +1,62 @@
 // 由 IANA 时区数据库（zone.tab + 别名）生成：时区 → 国家/地区代码。
 // 用来从手机时区推出所在国家，比“系统语言地区”准确（很多人手机语言设成美国英语，人却在英国）。
 const tzCountry = <String, String>{
-  'Africa/Abidjan
-': 'CI',
-  'Africa/Accra
-': 'GH',
-  'Africa/Addis_Ababa
-': 'ET',
-  'Africa/Algiers
-': 'DZ',
-  'Africa/Asmara
-': 'ER',
-  'Africa/Bamako
-': 'ML',
-  'Africa/Bangui
-': 'CF',
-  'Africa/Banjul
-': 'GM',
-  'Africa/Bissau
-': 'GW',
-  'Africa/Blantyre
-': 'MW',
-  'Africa/Brazzaville
-': 'CG',
-  'Africa/Bujumbura
-': 'BI',
-  'Africa/Cairo
-': 'EG',
-  'Africa/Casablanca
-': 'MA',
+  'Africa/Abidjan': 'CI',
+  'Africa/Accra': 'GH',
+  'Africa/Addis_Ababa': 'ET',
+  'Africa/Algiers': 'DZ',
+  'Africa/Asmara': 'ER',
+  'Africa/Bamako': 'ML',
+  'Africa/Bangui': 'CF',
+  'Africa/Banjul': 'GM',
+  'Africa/Bissau': 'GW',
+  'Africa/Blantyre': 'MW',
+  'Africa/Brazzaville': 'CG',
+  'Africa/Bujumbura': 'BI',
+  'Africa/Cairo': 'EG',
+  'Africa/Casablanca': 'MA',
   'Africa/Ceuta': 'ES',
-  'Africa/Conakry
-': 'GN',
-  'Africa/Dakar
-': 'SN',
-  'Africa/Dar_es_Salaam
-': 'TZ',
-  'Africa/Djibouti
-': 'DJ',
-  'Africa/Douala
-': 'CM',
-  'Africa/El_Aaiun
-': 'EH',
-  'Africa/Freetown
-': 'SL',
-  'Africa/Gaborone
-': 'BW',
-  'Africa/Harare
-': 'ZW',
-  'Africa/Johannesburg
-': 'ZA',
-  'Africa/Juba
-': 'SS',
-  'Africa/Kampala
-': 'UG',
-  'Africa/Khartoum
-': 'SD',
-  'Africa/Kigali
-': 'RW',
+  'Africa/Conakry': 'GN',
+  'Africa/Dakar': 'SN',
+  'Africa/Dar_es_Salaam': 'TZ',
+  'Africa/Djibouti': 'DJ',
+  'Africa/Douala': 'CM',
+  'Africa/El_Aaiun': 'EH',
+  'Africa/Freetown': 'SL',
+  'Africa/Gaborone': 'BW',
+  'Africa/Harare': 'ZW',
+  'Africa/Johannesburg': 'ZA',
+  'Africa/Juba': 'SS',
+  'Africa/Kampala': 'UG',
+  'Africa/Khartoum': 'SD',
+  'Africa/Kigali': 'RW',
   'Africa/Kinshasa': 'CD',
-  'Africa/Lagos
-': 'NG',
-  'Africa/Libreville
-': 'GA',
-  'Africa/Lome
-': 'TG',
-  'Africa/Luanda
-': 'AO',
+  'Africa/Lagos': 'NG',
+  'Africa/Libreville': 'GA',
+  'Africa/Lome': 'TG',
+  'Africa/Luanda': 'AO',
   'Africa/Lubumbashi': 'CD',
-  'Africa/Lusaka
-': 'ZM',
-  'Africa/Malabo
-': 'GQ',
-  'Africa/Maputo
-': 'MZ',
-  'Africa/Maseru
-': 'LS',
-  'Africa/Mbabane
-': 'SZ',
-  'Africa/Mogadishu
-': 'SO',
-  'Africa/Monrovia
-': 'LR',
-  'Africa/Nairobi
-': 'KE',
-  'Africa/Ndjamena
-': 'TD',
-  'Africa/Niamey
-': 'NE',
-  'Africa/Nouakchott
-': 'MR',
-  'Africa/Ouagadougou
-': 'BF',
-  'Africa/Porto-Novo
-': 'BJ',
-  'Africa/Sao_Tome
-': 'ST',
-  'Africa/Tripoli
-': 'LY',
-  'Africa/Tunis
-': 'TN',
-  'Africa/Windhoek
-': 'NA',
+  'Africa/Lusaka': 'ZM',
+  'Africa/Malabo': 'GQ',
+  'Africa/Maputo': 'MZ',
+  'Africa/Maseru': 'LS',
+  'Africa/Mbabane': 'SZ',
+  'Africa/Mogadishu': 'SO',
+  'Africa/Monrovia': 'LR',
+  'Africa/Nairobi': 'KE',
+  'Africa/Ndjamena': 'TD',
+  'Africa/Niamey': 'NE',
+  'Africa/Nouakchott': 'MR',
+  'Africa/Ouagadougou': 'BF',
+  'Africa/Porto-Novo': 'BJ',
+  'Africa/Sao_Tome': 'ST',
+  'Africa/Tripoli': 'LY',
+  'Africa/Tunis': 'TN',
+  'Africa/Windhoek': 'NA',
   'America/Adak': 'US',
   'America/Anchorage': 'US',
-  'America/Anguilla
-': 'AI',
-  'America/Antigua
-': 'AG',
+  'America/Anguilla': 'AI',
+  'America/Antigua': 'AG',
   'America/Araguaina': 'BR',
   'America/Argentina/Buenos_Aires': 'AR',
   'America/Argentina/Catamarca': 'AR',
@@ -122,58 +71,46 @@ const tzCountry = <String, String>{
   'America/Argentina/San_Luis': 'AR',
   'America/Argentina/Tucuman': 'AR',
   'America/Argentina/Ushuaia': 'AR',
-  'America/Aruba
-': 'AW',
-  'America/Asuncion
-': 'PY',
+  'America/Aruba': 'AW',
+  'America/Asuncion': 'PY',
   'America/Atikokan': 'CA',
   'America/Atka': 'US',
   'America/Bahia': 'BR',
   'America/Bahia_Banderas': 'MX',
-  'America/Barbados
-': 'BB',
+  'America/Barbados': 'BB',
   'America/Belem': 'BR',
-  'America/Belize
-': 'BZ',
+  'America/Belize': 'BZ',
   'America/Blanc-Sablon': 'CA',
   'America/Boa_Vista': 'BR',
-  'America/Bogota
-': 'CO',
+  'America/Bogota': 'CO',
   'America/Boise': 'US',
   'America/Buenos_Aires': 'AR',
   'America/Cambridge_Bay': 'CA',
   'America/Campo_Grande': 'BR',
   'America/Cancun': 'MX',
-  'America/Caracas
-': 'VE',
+  'America/Caracas': 'VE',
   'America/Catamarca': 'AR',
-  'America/Cayenne
-': 'GF',
-  'America/Cayman
-': 'KY',
+  'America/Cayenne': 'GF',
+  'America/Cayman': 'KY',
   'America/Chicago': 'US',
   'America/Chihuahua': 'MX',
   'America/Ciudad_Juarez': 'MX',
   'America/Coral_Harbour': 'CA',
   'America/Cordoba': 'AR',
-  'America/Costa_Rica
-': 'CR',
+  'America/Costa_Rica': 'CR',
   'America/Coyhaique': 'CL',
   'America/Creston': 'CA',
   'America/Cuiaba': 'BR',
-  'America/Curacao
-': 'CW',
+  'America/Curacao': 'CW',
   'America/Danmarkshavn': 'GL',
   'America/Dawson': 'CA',
   'America/Dawson_Creek': 'CA',
   'America/Denver': 'US',
   'America/Detroit': 'US',
-  'America/Dominica
-': 'DM',
+  'America/Dominica': 'DM',
   'America/Edmonton': 'CA',
   'America/Eirunepe': 'BR',
-  'America/El_Salvador
-': 'SV',
+  'America/El_Salvador': 'SV',
   'America/Ensenada': 'MX',
   'America/Fort_Nelson': 'CA',
   'America/Fort_Wayne': 'US',
@@ -181,20 +118,14 @@ const tzCountry = <String, String>{
   'America/Glace_Bay': 'CA',
   'America/Godthab': 'GL',
   'America/Goose_Bay': 'CA',
-  'America/Grand_Turk
-': 'TC',
-  'America/Grenada
-': 'GD',
-  'America/Guadeloupe
-': 'GP',
-  'America/Guatemala
-': 'GT',
+  'America/Grand_Turk': 'TC',
+  'America/Grenada': 'GD',
+  'America/Guadeloupe': 'GP',
+  'America/Guatemala': 'GT',
   'America/Guayaquil': 'EC',
-  'America/Guyana
-': 'GY',
+  'America/Guyana': 'GY',
   'America/Halifax': 'CA',
-  'America/Havana
-': 'CU',
+  'America/Havana': 'CU',
   'America/Hermosillo': 'MX',
   'America/Indiana/Indianapolis': 'US',
   'America/Indiana/Knox': 'US',
@@ -207,31 +138,23 @@ const tzCountry = <String, String>{
   'America/Indianapolis': 'US',
   'America/Inuvik': 'CA',
   'America/Iqaluit': 'CA',
-  'America/Jamaica
-': 'JM',
+  'America/Jamaica': 'JM',
   'America/Jujuy': 'AR',
   'America/Juneau': 'US',
   'America/Kentucky/Louisville': 'US',
   'America/Kentucky/Monticello': 'US',
   'America/Knox_IN': 'US',
-  'America/Kralendijk
-': 'BQ',
-  'America/La_Paz
-': 'BO',
-  'America/Lima
-': 'PE',
+  'America/Kralendijk': 'BQ',
+  'America/La_Paz': 'BO',
+  'America/Lima': 'PE',
   'America/Los_Angeles': 'US',
   'America/Louisville': 'US',
-  'America/Lower_Princes
-': 'SX',
+  'America/Lower_Princes': 'SX',
   'America/Maceio': 'BR',
-  'America/Managua
-': 'NI',
+  'America/Managua': 'NI',
   'America/Manaus': 'BR',
-  'America/Marigot
-': 'MF',
-  'America/Martinique
-': 'MQ',
+  'America/Marigot': 'MF',
+  'America/Martinique': 'MQ',
   'America/Matamoros': 'MX',
   'America/Mazatlan': 'MX',
   'America/Mendoza': 'AR',
@@ -239,17 +162,13 @@ const tzCountry = <String, String>{
   'America/Merida': 'MX',
   'America/Metlakatla': 'US',
   'America/Mexico_City': 'MX',
-  'America/Miquelon
-': 'PM',
+  'America/Miquelon': 'PM',
   'America/Moncton': 'CA',
   'America/Monterrey': 'MX',
-  'America/Montevideo
-': 'UY',
+  'America/Montevideo': 'UY',
   'America/Montreal': 'CA',
-  'America/Montserrat
-': 'MS',
-  'America/Nassau
-': 'BS',
+  'America/Montserrat': 'MS',
+  'America/Nassau': 'BS',
   'America/New_York': 'US',
   'America/Nipigon': 'CA',
   'America/Nome': 'US',
@@ -259,20 +178,15 @@ const tzCountry = <String, String>{
   'America/North_Dakota/New_Salem': 'US',
   'America/Nuuk': 'GL',
   'America/Ojinaga': 'MX',
-  'America/Panama
-': 'PA',
+  'America/Panama': 'PA',
   'America/Pangnirtung': 'CA',
-  'America/Paramaribo
-': 'SR',
+  'America/Paramaribo': 'SR',
   'America/Phoenix': 'US',
-  'America/Port-au-Prince
-': 'HT',
-  'America/Port_of_Spain
-': 'TT',
+  'America/Port-au-Prince': 'HT',
+  'America/Port_of_Spain': 'TT',
   'America/Porto_Acre': 'BR',
   'America/Porto_Velho': 'BR',
-  'America/Puerto_Rico
-': 'PR',
+  'America/Puerto_Rico': 'PR',
   'America/Punta_Arenas': 'CL',
   'America/Rainy_River': 'CA',
   'America/Rankin_Inlet': 'CA',
@@ -284,32 +198,24 @@ const tzCountry = <String, String>{
   'America/Santa_Isabel': 'MX',
   'America/Santarem': 'BR',
   'America/Santiago': 'CL',
-  'America/Santo_Domingo
-': 'DO',
+  'America/Santo_Domingo': 'DO',
   'America/Sao_Paulo': 'BR',
   'America/Scoresbysund': 'GL',
   'America/Shiprock': 'US',
   'America/Sitka': 'US',
-  'America/St_Barthelemy
-': 'BL',
+  'America/St_Barthelemy': 'BL',
   'America/St_Johns': 'CA',
-  'America/St_Kitts
-': 'KN',
-  'America/St_Lucia
-': 'LC',
-  'America/St_Thomas
-': 'VI',
-  'America/St_Vincent
-': 'VC',
+  'America/St_Kitts': 'KN',
+  'America/St_Lucia': 'LC',
+  'America/St_Thomas': 'VI',
+  'America/St_Vincent': 'VC',
   'America/Swift_Current': 'CA',
-  'America/Tegucigalpa
-': 'HN',
+  'America/Tegucigalpa': 'HN',
   'America/Thule': 'GL',
   'America/Thunder_Bay': 'CA',
   'America/Tijuana': 'MX',
   'America/Toronto': 'CA',
-  'America/Tortola
-': 'VG',
+  'America/Tortola': 'VG',
   'America/Vancouver': 'CA',
   'America/Whitehorse': 'CA',
   'America/Winnipeg': 'CA',
@@ -327,155 +233,106 @@ const tzCountry = <String, String>{
   'Antarctica/Syowa': 'AQ',
   'Antarctica/Troll': 'AQ',
   'Antarctica/Vostok': 'AQ',
-  'Arctic/Longyearbyen
-': 'SJ',
-  'Asia/Aden
-': 'YE',
+  'Arctic/Longyearbyen': 'SJ',
+  'Asia/Aden': 'YE',
   'Asia/Almaty': 'KZ',
-  'Asia/Amman
-': 'JO',
+  'Asia/Amman': 'JO',
   'Asia/Anadyr': 'RU',
   'Asia/Aqtau': 'KZ',
   'Asia/Aqtobe': 'KZ',
-  'Asia/Ashgabat
-': 'TM',
+  'Asia/Ashgabat': 'TM',
   'Asia/Atyrau': 'KZ',
-  'Asia/Baghdad
-': 'IQ',
-  'Asia/Bahrain
-': 'BH',
-  'Asia/Baku
-': 'AZ',
-  'Asia/Bangkok
-': 'TH',
+  'Asia/Baghdad': 'IQ',
+  'Asia/Bahrain': 'BH',
+  'Asia/Baku': 'AZ',
+  'Asia/Bangkok': 'TH',
   'Asia/Barnaul': 'RU',
-  'Asia/Beirut
-': 'LB',
-  'Asia/Bishkek
-': 'KG',
-  'Asia/Brunei
-': 'BN',
+  'Asia/Beirut': 'LB',
+  'Asia/Bishkek': 'KG',
+  'Asia/Brunei': 'BN',
   'Asia/Chita': 'RU',
   'Asia/Choibalsan': 'MN',
   'Asia/Chongqing': 'CN',
   'Asia/Chungking': 'CN',
-  'Asia/Colombo
-': 'LK',
-  'Asia/Damascus
-': 'SY',
-  'Asia/Dhaka
-': 'BD',
-  'Asia/Dili
-': 'TL',
-  'Asia/Dubai
-': 'AE',
-  'Asia/Dushanbe
-': 'TJ',
+  'Asia/Colombo': 'LK',
+  'Asia/Damascus': 'SY',
+  'Asia/Dhaka': 'BD',
+  'Asia/Dili': 'TL',
+  'Asia/Dubai': 'AE',
+  'Asia/Dushanbe': 'TJ',
   'Asia/Famagusta': 'CY',
   'Asia/Gaza': 'PS',
   'Asia/Harbin': 'CN',
   'Asia/Hebron': 'PS',
-  'Asia/Ho_Chi_Minh
-': 'VN',
-  'Asia/Hong_Kong
-': 'HK',
+  'Asia/Ho_Chi_Minh': 'VN',
+  'Asia/Hong_Kong': 'HK',
   'Asia/Hovd': 'MN',
   'Asia/Irkutsk': 'RU',
   'Asia/Jakarta': 'ID',
   'Asia/Jayapura': 'ID',
-  'Asia/Jerusalem
-': 'IL',
-  'Asia/Kabul
-': 'AF',
+  'Asia/Jerusalem': 'IL',
+  'Asia/Kabul': 'AF',
   'Asia/Kamchatka': 'RU',
-  'Asia/Karachi
-': 'PK',
+  'Asia/Karachi': 'PK',
   'Asia/Kashgar': 'CN',
-  'Asia/Kathmandu
-': 'NP',
+  'Asia/Kathmandu': 'NP',
   'Asia/Khandyga': 'RU',
-  'Asia/Kolkata
-': 'IN',
+  'Asia/Kolkata': 'IN',
   'Asia/Krasnoyarsk': 'RU',
   'Asia/Kuala_Lumpur': 'MY',
   'Asia/Kuching': 'MY',
-  'Asia/Kuwait
-': 'KW',
-  'Asia/Macau
-': 'MO',
+  'Asia/Kuwait': 'KW',
+  'Asia/Macau': 'MO',
   'Asia/Magadan': 'RU',
   'Asia/Makassar': 'ID',
-  'Asia/Manila
-': 'PH',
-  'Asia/Muscat
-': 'OM',
+  'Asia/Manila': 'PH',
+  'Asia/Muscat': 'OM',
   'Asia/Nicosia': 'CY',
   'Asia/Novokuznetsk': 'RU',
   'Asia/Novosibirsk': 'RU',
   'Asia/Omsk': 'RU',
   'Asia/Oral': 'KZ',
-  'Asia/Phnom_Penh
-': 'KH',
+  'Asia/Phnom_Penh': 'KH',
   'Asia/Pontianak': 'ID',
-  'Asia/Pyongyang
-': 'KP',
-  'Asia/Qatar
-': 'QA',
+  'Asia/Pyongyang': 'KP',
+  'Asia/Qatar': 'QA',
   'Asia/Qostanay': 'KZ',
   'Asia/Qyzylorda': 'KZ',
-  'Asia/Riyadh
-': 'SA',
+  'Asia/Riyadh': 'SA',
   'Asia/Sakhalin': 'RU',
   'Asia/Samarkand': 'UZ',
-  'Asia/Seoul
-': 'KR',
+  'Asia/Seoul': 'KR',
   'Asia/Shanghai': 'CN',
-  'Asia/Singapore
-': 'SG',
+  'Asia/Singapore': 'SG',
   'Asia/Srednekolymsk': 'RU',
-  'Asia/Taipei
-': 'TW',
+  'Asia/Taipei': 'TW',
   'Asia/Tashkent': 'UZ',
-  'Asia/Tbilisi
-': 'GE',
-  'Asia/Tehran
-': 'IR',
-  'Asia/Thimphu
-': 'BT',
-  'Asia/Tokyo
-': 'JP',
+  'Asia/Tbilisi': 'GE',
+  'Asia/Tehran': 'IR',
+  'Asia/Thimphu': 'BT',
+  'Asia/Tokyo': 'JP',
   'Asia/Tomsk': 'RU',
   'Asia/Ujung_Pandang': 'ID',
   'Asia/Ulaanbaatar': 'MN',
   'Asia/Ulan_Bator': 'MN',
   'Asia/Urumqi': 'CN',
   'Asia/Ust-Nera': 'RU',
-  'Asia/Vientiane
-': 'LA',
+  'Asia/Vientiane': 'LA',
   'Asia/Vladivostok': 'RU',
   'Asia/Yakutsk': 'RU',
-  'Asia/Yangon
-': 'MM',
+  'Asia/Yangon': 'MM',
   'Asia/Yekaterinburg': 'RU',
-  'Asia/Yerevan
-': 'AM',
+  'Asia/Yerevan': 'AM',
   'Atlantic/Azores': 'PT',
-  'Atlantic/Bermuda
-': 'BM',
+  'Atlantic/Bermuda': 'BM',
   'Atlantic/Canary': 'ES',
-  'Atlantic/Cape_Verde
-': 'CV',
-  'Atlantic/Faroe
-': 'FO',
+  'Atlantic/Cape_Verde': 'CV',
+  'Atlantic/Faroe': 'FO',
   'Atlantic/Madeira': 'PT',
-  'Atlantic/Reykjavik
-': 'IS',
-  'Atlantic/South_Georgia
-': 'GS',
-  'Atlantic/St_Helena
-': 'SH',
-  'Atlantic/Stanley
-': 'FK',
+  'Atlantic/Reykjavik': 'IS',
+  'Atlantic/South_Georgia': 'GS',
+  'Atlantic/St_Helena': 'SH',
+  'Atlantic/Stanley': 'FK',
   'Australia/ACT': 'AU',
   'Australia/Adelaide': 'AU',
   'Australia/Brisbane': 'AU',
@@ -513,159 +370,97 @@ const tzCountry = <String, String>{
   'Canada/Yukon': 'CA',
   'Chile/Continental': 'CL',
   'Chile/EasterIsland': 'CL',
-  'Europe/Amsterdam
-': 'NL',
-  'Europe/Andorra
-': 'AD',
+  'Europe/Amsterdam': 'NL',
+  'Europe/Andorra': 'AD',
   'Europe/Astrakhan': 'RU',
-  'Europe/Athens
-': 'GR',
-  'Europe/Belgrade
-': 'RS',
+  'Europe/Athens': 'GR',
+  'Europe/Belgrade': 'RS',
   'Europe/Berlin': 'DE',
-  'Europe/Bratislava
-': 'SK',
-  'Europe/Brussels
-': 'BE',
-  'Europe/Bucharest
-': 'RO',
-  'Europe/Budapest
-': 'HU',
+  'Europe/Bratislava': 'SK',
+  'Europe/Brussels': 'BE',
+  'Europe/Bucharest': 'RO',
+  'Europe/Budapest': 'HU',
   'Europe/Busingen': 'DE',
-  'Europe/Chisinau
-': 'MD',
-  'Europe/Copenhagen
-': 'DK',
-  'Europe/Dublin
-': 'IE',
-  'Europe/Gibraltar
-': 'GI',
-  'Europe/Guernsey
-': 'GG',
-  'Europe/Helsinki
-': 'FI',
-  'Europe/Isle_of_Man
-': 'IM',
-  'Europe/Istanbul
-': 'TR',
-  'Europe/Jersey
-': 'JE',
+  'Europe/Chisinau': 'MD',
+  'Europe/Copenhagen': 'DK',
+  'Europe/Dublin': 'IE',
+  'Europe/Gibraltar': 'GI',
+  'Europe/Guernsey': 'GG',
+  'Europe/Helsinki': 'FI',
+  'Europe/Isle_of_Man': 'IM',
+  'Europe/Istanbul': 'TR',
+  'Europe/Jersey': 'JE',
   'Europe/Kaliningrad': 'RU',
   'Europe/Kiev': 'UA',
   'Europe/Kirov': 'RU',
   'Europe/Kyiv': 'UA',
   'Europe/Lisbon': 'PT',
-  'Europe/Ljubljana
-': 'SI',
-  'Europe/London
-': 'GB',
-  'Europe/Luxembourg
-': 'LU',
+  'Europe/Ljubljana': 'SI',
+  'Europe/London': 'GB',
+  'Europe/Luxembourg': 'LU',
   'Europe/Madrid': 'ES',
-  'Europe/Malta
-': 'MT',
-  'Europe/Mariehamn
-': 'AX',
-  'Europe/Minsk
-': 'BY',
-  'Europe/Monaco
-': 'MC',
+  'Europe/Malta': 'MT',
+  'Europe/Mariehamn': 'AX',
+  'Europe/Minsk': 'BY',
+  'Europe/Monaco': 'MC',
   'Europe/Moscow': 'RU',
   'Europe/Nicosia': 'CY',
-  'Europe/Oslo
-': 'NO',
-  'Europe/Paris
-': 'FR',
-  'Europe/Podgorica
-': 'ME',
-  'Europe/Prague
-': 'CZ',
-  'Europe/Riga
-': 'LV',
-  'Europe/Rome
-': 'IT',
+  'Europe/Oslo': 'NO',
+  'Europe/Paris': 'FR',
+  'Europe/Podgorica': 'ME',
+  'Europe/Prague': 'CZ',
+  'Europe/Riga': 'LV',
+  'Europe/Rome': 'IT',
   'Europe/Samara': 'RU',
-  'Europe/San_Marino
-': 'SM',
-  'Europe/Sarajevo
-': 'BA',
+  'Europe/San_Marino': 'SM',
+  'Europe/Sarajevo': 'BA',
   'Europe/Saratov': 'RU',
   'Europe/Simferopol': 'UA',
-  'Europe/Skopje
-': 'MK',
-  'Europe/Sofia
-': 'BG',
-  'Europe/Stockholm
-': 'SE',
-  'Europe/Tallinn
-': 'EE',
-  'Europe/Tirane
-': 'AL',
+  'Europe/Skopje': 'MK',
+  'Europe/Sofia': 'BG',
+  'Europe/Stockholm': 'SE',
+  'Europe/Tallinn': 'EE',
+  'Europe/Tirane': 'AL',
   'Europe/Ulyanovsk': 'RU',
   'Europe/Uzhgorod': 'UA',
-  'Europe/Vaduz
-': 'LI',
-  'Europe/Vatican
-': 'VA',
-  'Europe/Vienna
-': 'AT',
-  'Europe/Vilnius
-': 'LT',
+  'Europe/Vaduz': 'LI',
+  'Europe/Vatican': 'VA',
+  'Europe/Vienna': 'AT',
+  'Europe/Vilnius': 'LT',
   'Europe/Volgograd': 'RU',
-  'Europe/Warsaw
-': 'PL',
-  'Europe/Zagreb
-': 'HR',
+  'Europe/Warsaw': 'PL',
+  'Europe/Zagreb': 'HR',
   'Europe/Zaporozhye': 'UA',
-  'Europe/Zurich
-': 'CH',
-  'Indian/Antananarivo
-': 'MG',
-  'Indian/Chagos
-': 'IO',
-  'Indian/Christmas
-': 'CX',
-  'Indian/Cocos
-': 'CC',
-  'Indian/Comoro
-': 'KM',
-  'Indian/Kerguelen
-': 'TF',
-  'Indian/Mahe
-': 'SC',
-  'Indian/Maldives
-': 'MV',
-  'Indian/Mauritius
-': 'MU',
-  'Indian/Mayotte
-': 'YT',
-  'Indian/Reunion
-': 'RE',
+  'Europe/Zurich': 'CH',
+  'Indian/Antananarivo': 'MG',
+  'Indian/Chagos': 'IO',
+  'Indian/Christmas': 'CX',
+  'Indian/Cocos': 'CC',
+  'Indian/Comoro': 'KM',
+  'Indian/Kerguelen': 'TF',
+  'Indian/Mahe': 'SC',
+  'Indian/Maldives': 'MV',
+  'Indian/Mauritius': 'MU',
+  'Indian/Mayotte': 'YT',
+  'Indian/Reunion': 'RE',
   'Mexico/BajaNorte': 'MX',
   'Mexico/BajaSur': 'MX',
   'Mexico/General': 'MX',
-  'Pacific/Apia
-': 'WS',
+  'Pacific/Apia': 'WS',
   'Pacific/Auckland': 'NZ',
   'Pacific/Bougainville': 'PG',
   'Pacific/Chatham': 'NZ',
   'Pacific/Chuuk': 'FM',
   'Pacific/Easter': 'CL',
-  'Pacific/Efate
-': 'VU',
+  'Pacific/Efate': 'VU',
   'Pacific/Enderbury': 'KI',
-  'Pacific/Fakaofo
-': 'TK',
-  'Pacific/Fiji
-': 'FJ',
-  'Pacific/Funafuti
-': 'TV',
+  'Pacific/Fakaofo': 'TK',
+  'Pacific/Fiji': 'FJ',
+  'Pacific/Funafuti': 'TV',
   'Pacific/Galapagos': 'EC',
   'Pacific/Gambier': 'PF',
-  'Pacific/Guadalcanal
-': 'SB',
-  'Pacific/Guam
-': 'GU',
+  'Pacific/Guadalcanal': 'SB',
+  'Pacific/Guam': 'GU',
   'Pacific/Honolulu': 'US',
   'Pacific/Johnston': 'US',
   'Pacific/Kanton': 'KI',
@@ -675,35 +470,24 @@ const tzCountry = <String, String>{
   'Pacific/Majuro': 'MH',
   'Pacific/Marquesas': 'PF',
   'Pacific/Midway': 'UM',
-  'Pacific/Nauru
-': 'NR',
-  'Pacific/Niue
-': 'NU',
-  'Pacific/Norfolk
-': 'NF',
-  'Pacific/Noumea
-': 'NC',
-  'Pacific/Pago_Pago
-': 'AS',
-  'Pacific/Palau
-': 'PW',
-  'Pacific/Pitcairn
-': 'PN',
+  'Pacific/Nauru': 'NR',
+  'Pacific/Niue': 'NU',
+  'Pacific/Norfolk': 'NF',
+  'Pacific/Noumea': 'NC',
+  'Pacific/Pago_Pago': 'AS',
+  'Pacific/Palau': 'PW',
+  'Pacific/Pitcairn': 'PN',
   'Pacific/Pohnpei': 'FM',
   'Pacific/Ponape': 'FM',
   'Pacific/Port_Moresby': 'PG',
-  'Pacific/Rarotonga
-': 'CK',
-  'Pacific/Saipan
-': 'MP',
+  'Pacific/Rarotonga': 'CK',
+  'Pacific/Saipan': 'MP',
   'Pacific/Tahiti': 'PF',
   'Pacific/Tarawa': 'KI',
-  'Pacific/Tongatapu
-': 'TO',
+  'Pacific/Tongatapu': 'TO',
   'Pacific/Truk': 'FM',
   'Pacific/Wake': 'UM',
-  'Pacific/Wallis
-': 'WF',
+  'Pacific/Wallis': 'WF',
   'Pacific/Yap': 'FM',
   'US/Alaska': 'US',
   'US/Aleutian': 'US',
