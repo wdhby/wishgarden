@@ -47,12 +47,13 @@ for src,dst,semi in jobs:
 ff(['-i',SRC+'The_Gilded_Horizon.mp3','-af','loudnorm=I=-10:TP=-1:LRA=7,afade=t=out:st=55:d=6','-ar',str(SR),'-codec:a','libmp3lame','-b:a','160k',OUT+'music_bloom.mp3'])
 print('music_bloom.mp3 done')
 
-# 最后一步：整体再提 11 dB，用限幅器把峰值压在 -1.5 dBFS，得到约 -7.5 LUFS（接近最响的流行歌母带）。
-# 想再响已经做不到：峰值不能超过 0 dBFS，再加音量只会把声音压扁、开始失真。
+# 最后一步：整体再提一点，用限幅器把峰值压在 -1.5 dBFS，得到约 -9 LUFS（响度和音乐起伏之间的折中）。
+# 最多大约能到 -7 LUFS：峰值不能超过 0 dBFS，再加音量只会把声音压扁、开始失真。
+LOUD_GAIN_DB = 3.8
 for name in ('music_day.mp3', 'music_night.mp3', 'music_bloom.mp3'):
     src = OUT + name
     tmp = TMP + 'loud_' + name
-    ff(['-i', src, '-af', 'volume=11dB,alimiter=limit=0.84:attack=5:release=80:level=disabled',
+    ff(['-i', src, '-af', f'volume={LOUD_GAIN_DB}dB,alimiter=limit=0.84:attack=5:release=80:level=disabled',
         '-ar', str(SR), '-codec:a', 'libmp3lame', '-b:a', '192k', tmp])
     os.replace(tmp, src)
     print(name, 'louder')
