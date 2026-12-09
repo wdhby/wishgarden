@@ -273,7 +273,7 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
                   top: p.dy,
                   child: ValueListenableBuilder<double>(
                     valueListenable: _time,
-                    child: FlagImage(shown[i], width: fw),
+                    child: FlagImage(shown[i], width: fw, soft: true),
                     builder: (_, t, child) => Transform.rotate(
                       alignment: Alignment.topCenter,
                       angle: slope * 0.5 + math.sin(t * 1.6 + i * 0.9) * (_reduce ? 0.01 : 0.06),
