@@ -98,7 +98,7 @@ class _WishSheetState extends State<_WishSheet> {
             if (countries.isNotEmpty) ...[
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final c in countries) _chip(p, '来自${countryLabel(c)}'),
+                for (final c in countries) _chip(p, '${flagEmoji(c)} 来自${countryLabel(c)}'),
               ]),
             ],
             if (s.gardener24h)

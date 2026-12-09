@@ -118,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         parts.add(s.countriesToday.length > 3 ? '来自$names等 ${s.countriesToday.length} 国' : '来自$names');
       }
       if (s.blessingCountToday > 0) parts.add('收到 ${s.blessingCountToday} 句祝福');
-      parts.add('点长椅旁的光看看');
+      parts.add(s.countriesAll.isNotEmpty ? '点小旗看看来自哪里' : '点长椅旁的光看看');
       sub = parts.join(' · ');
     } else {
       headline = '这是你的花园';

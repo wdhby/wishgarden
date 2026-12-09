@@ -37,4 +37,10 @@ void main() {
     Place.lastCountry = 'CN';
     expect(Crisis.helplines().first.dial, '12356');
   });
+
+  test('国旗表情', () {
+    expect(flagEmoji('GB'), '🇬🇧');
+    expect(flagEmoji('cn'), '🇨🇳');
+    expect(flagEmoji(''), '🌍');
+  });
 }

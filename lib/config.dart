@@ -74,4 +74,11 @@ const _countryZh = <String, String>{
   'ZA': '南非', 'KE': '肯尼亚', 'NG': '尼日利亚', 'EG': '埃及', 'RU': '俄罗斯', 'UA': '乌克兰',
 };
 
+/// 两位国家代码 → 国旗表情（GB → 🇬🇧）。不是两个字母时返回地球图标。
+String flagEmoji(String code) {
+  final c = code.toUpperCase();
+  if (c.length != 2 || !RegExp(r'^[A-Z]{2}$').hasMatch(c)) return '🌍';
+  return String.fromCharCodes(c.codeUnits.map((u) => 0x1F1E6 + u - 0x41));
+}
+
 String countryLabel(String code) => _countryZh[code.toUpperCase()] ?? code.toUpperCase();

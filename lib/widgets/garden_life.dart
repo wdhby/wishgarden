@@ -238,7 +238,7 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
     final a = m.at(_buntingFrom[0], _buntingFrom[1]);
     final b = m.at(_buntingTo[0], _buntingTo[1]);
     final left = math.min(a.dx, b.dx) - 6, top = math.min(a.dy, b.dy) - 6;
-    final width = (a.dx - b.dx).abs() + 12, height = (a.dy - b.dy).abs() + m.unit * 0.06;
+    final width = (a.dx - b.dx).abs() + 12, height = (a.dy - b.dy).abs() + m.unit * 0.09;
     return Positioned(
       left: left,
       top: top,
@@ -251,7 +251,12 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
           behavior: HitTestBehavior.opaque,
           onTap: () => _showCountries(countries),
           child: CustomPaint(
-            painter: _BuntingPainter(a - Offset(left, top), b - Offset(left, top), countries.length.clamp(1, 12)),
+            painter: _BuntingPainter(
+              a - Offset(left, top),
+              b - Offset(left, top),
+              countries.take(12).toList(),
+              (m.unit * 0.045).clamp(16.0, 30.0),
+            ),
           ),
         ),
       ),
@@ -278,14 +283,37 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
   }
 
   void _showCountries(List<String> countries) {
-    final names = countries.map(countryLabel).join('、');
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text('来自$names的旅人来过这里'),
-      ));
+    final p = Palette(widget.night);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: p.card,
+      showDragHandle: true,
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('来自这些地方的旅人来过你的花园', style: serif(20, p.text)),
+            const SizedBox(height: 4),
+            Text('凉亭下每一面小旗，是一个国家或地区。', style: sans(14, p.textSoft)),
+            const SizedBox(height: 14),
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              for (final c in countries)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: p.bg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: p.cardBorder),
+                  ),
+                  child: Text('${flagEmoji(c)}  ${countryLabel(c)}', style: sans(16, p.text, height: 1.2)),
+                ),
+            ]),
+          ]),
+        ),
+      ),
+    );
   }
+
 }
 
 class _AmbientPainter extends CustomPainter {
@@ -517,11 +545,13 @@ class _LanternPainter extends CustomPainter {
 
 class _BuntingPainter extends CustomPainter {
   final Offset a, b;
-  final int n;
-  _BuntingPainter(this.a, this.b, this.n);
+  final List<String> countries;
+  final double flagW;
+  _BuntingPainter(this.a, this.b, this.countries, this.flagW);
 
   @override
   void paint(Canvas canvas, Size size) {
+    final n = countries.length;
     // 一条微微下垂的绳子
     final sag = (b - a).distance * 0.12;
     Offset point(double u) => Offset.lerp(a, b, u)! + Offset(0, math.sin(u * math.pi) * sag);
@@ -531,22 +561,37 @@ class _BuntingPainter extends CustomPainter {
       path.lineTo(q.dx, q.dy);
     }
     canvas.drawPath(path, Paint()..color = const Color(0xFF8A6A4A)..style = PaintingStyle.stroke..strokeWidth = 1);
-    // 三角小旗
-    final flagW = (b - a).distance / (n + 1) * 0.8;
+    // 每个国家一面三角小旗，大小固定，旗面上是那个国家的国旗
+    final step = 1 / (n + 1);
+    final half = math.min(flagW / 2, (b - a).distance * step * 0.48);
     for (var i = 0; i < n; i++) {
-      final u = (i + 1) / (n + 1);
+      final u = (i + 1) * step;
       final top = point(u);
-      final left = point(u - 0.4 / (n + 1));
-      final right = point(u + 0.4 / (n + 1));
+      final dir = (b - a) / (b - a).distance;
+      final left = top - dir * half;
+      final right = top + dir * half;
+      final tip = top + Offset(0, half * 2.2);
       final tri = Path()
         ..moveTo(left.dx, left.dy)
         ..lineTo(right.dx, right.dy)
-        ..lineTo(top.dx, top.dy + flagW * 1.1)
+        ..lineTo(tip.dx, tip.dy)
         ..close();
-      canvas.drawPath(tri, Paint()..color = _flagColors[i % _flagColors.length]);
+      canvas.drawPath(tri, Paint()..color = const Color(0xFFFBF5EA));
+      canvas.drawPath(
+          tri,
+          Paint()
+            ..color = _flagColors[i % _flagColors.length]
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5);
+      final tp = TextPainter(
+        text: TextSpan(text: flagEmoji(countries[i]), style: TextStyle(fontSize: half * 1.05)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(top.dx - tp.width / 2, top.dy + half * 0.15));
     }
   }
 
   @override
-  bool shouldRepaint(covariant _BuntingPainter old) => old.a != a || old.b != b || old.n != n;
+  bool shouldRepaint(covariant _BuntingPainter old) =>
+      old.a != a || old.b != b || old.flagW != flagW || old.countries.join() != countries.join();
 }
