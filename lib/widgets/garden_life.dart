@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -9,6 +11,7 @@ import '../config.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import 'flag.dart';
+import 'wind.dart';
 
 /// 花园图上的一个位置：用图的宽高比例表示（和 config.dart 里 wishSpotX/Y 一样的坐标），
 /// 再换算成屏幕上的点。镜像花园左右翻转。
@@ -51,10 +54,20 @@ const _flowerSpots = <List<double>>[
   [0.50, 0.445], [0.45, 0.60], [0.82, 0.50], [0.36, 0.665], [0.64, 0.665],
 ];
 
-/// 纸灯飘在长椅一侧的树梢间
+/// 纸灯挂在树冠下沿的枝上。每项 = [挂点x, 挂点y, 灯心x, 灯心y]（花园图的比例坐标）：
+/// 挂点在树叶的边缘里，灯在它正下方，中间是一段吊绳。
+/// 前几项分散在不同的树上，这样只收到几句祝福时也不会挤在一起。
 const _lanternSpots = <List<double>>[
-  [0.64, 0.31], [0.73, 0.33], [0.58, 0.345], [0.80, 0.305], [0.69, 0.285],
-  [0.85, 0.35], [0.61, 0.375], [0.76, 0.365], [0.55, 0.30], [0.90, 0.32],
+  [0.5833, 0.3576, 0.5889, 0.3928],
+  [0.8222, 0.4403, 0.8278, 0.4744],
+  [0.6926, 0.3628, 0.7000, 0.3969],
+  [0.7259, 0.3990, 0.7315, 0.4331],
+  [0.5481, 0.3276, 0.5426, 0.3607],
+  [0.9028, 0.4393, 0.9093, 0.4729],
+  [0.4352, 0.3090, 0.4315, 0.3432],
+  [0.8611, 0.3835, 0.8667, 0.4165],
+  [0.7731, 0.4083, 0.7796, 0.4434],
+  [0.4815, 0.3307, 0.4870, 0.3649],
 ];
 
 /// 凉亭前面两根柱子之间挂一串小旗
@@ -159,8 +172,7 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
         ),
       ),
       // 纸灯
-      for (var i = 0; i < tr.lanterns.length && i < _lanternSpots.length; i++)
-        _lantern(m, i, tr.lanterns[i]),
+      for (var i = 0; i < tr.lanterns.length && i < _lanternSpots.length; i++) ..._lantern(m, i, tr.lanterns[i]),
       Positioned.fill(child: widget.foreground),
     ]);
 
@@ -201,38 +213,55 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
     );
   }
 
-  Widget _lantern(GardenMap m, int i, BlessingItem b) {
+  /// 一盏纸灯 = 收到的一句祝福。它用一根细绳吊在树枝上，随风像钟摆一样轻轻摆；
+  /// 点一下看那句祝福。返回两层：下面是画面（不挡点击），上面是点击区域。
+  List<Widget> _lantern(GardenMap m, int i, BlessingItem b) {
     final s = _lanternSpots[i];
-    final p = m.at(s[0], s[1]);
-    final size = (m.unit * 0.05).clamp(18.0, 34.0);
+    final a = m.at(s[0], s[1]); // 挂在树上的点
+    final p = m.at(s[2], s[3]); // 灯心
+    final size = (m.unit * 0.042).clamp(16.0, 30.0);
     final hit = math.max(44.0, size * 1.8);
-    return ValueListenableBuilder<double>(
-      valueListenable: _time,
-      builder: (context, t, child) {
-        final bob = math.sin(t * (0.8 + 0.1 * i) + i * 1.7) * size * 0.18 * (_reduce ? 0.2 : 1);
-        return Positioned(
-          left: p.dx - hit / 2,
-          top: p.dy - hit / 2 + bob,
-          width: hit,
-          height: hit,
-          child: child!,
-        );
-      },
-      child: Semantics(
-        button: true,
-        label: '一句祝福',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _showBlessing(b),
-          child: Center(
-            child: CustomPaint(
-              size: Size(size, size * 1.4),
-              painter: _LanternPainter(widget.night, _flagColors[i % _flagColors.length]),
+    final left = math.min(a.dx, p.dx) - size * 2;
+    final top = a.dy - size * 0.6;
+    final right = math.max(a.dx, p.dx) + size * 2;
+    final bottom = p.dy + size * 2;
+    final origin = Offset(left, top);
+    return [
+      Positioned(
+        left: left,
+        top: top,
+        width: right - left,
+        height: bottom - top,
+        child: IgnorePointer(
+          child: CustomPaint(
+            painter: _LanternPainter(
+              time: _time,
+              anchor: a - origin,
+              center: p - origin,
+              lanternSize: size,
+              night: widget.night,
+              color: _flagColors[i % _flagColors.length],
+              phase: i * 1.7,
+              calm: _reduce ? 0.2 : 1.0,
             ),
           ),
         ),
       ),
-    );
+      Positioned(
+        left: p.dx - hit / 2,
+        top: p.dy - hit / 2,
+        width: hit,
+        height: hit,
+        child: Semantics(
+          button: true,
+          label: '一句祝福',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _showBlessing(b),
+          ),
+        ),
+      ),
+    ];
   }
 
   Widget _bunting(GardenMap m, List<String> countries) {
@@ -265,23 +294,34 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
           onTap: () => _showCountries(countries),
           child: Stack(clipBehavior: Clip.none, children: [
             Positioned.fill(child: CustomPaint(painter: _StringPainter(a - origin, b - origin))),
-            for (var i = 0; i < n; i++)
-              Builder(builder: (_) {
-                final p = point((i + 1) / (n + 1)) - origin;
-                return Positioned(
-                  left: p.dx - fw / 2,
-                  top: p.dy,
-                  child: ValueListenableBuilder<double>(
-                    valueListenable: _time,
-                    child: FlagImage(shown[i], width: fw, soft: true),
-                    builder: (_, t, child) => Transform.rotate(
-                      alignment: Alignment.topCenter,
-                      angle: slope * 0.5 + math.sin(t * 1.6 + i * 0.9) * (_reduce ? 0.01 : 0.06),
-                      child: child,
-                    ),
-                  ),
-                );
-              }),
+            // 所有小旗放在同一层里统一做极轻的模糊（比每面旗各做一次省力）
+            Positioned.fill(
+              child: ImageFiltered(
+                imageFilter: ui.ImageFilter.blur(
+                  sigmaX: FlagImage.softBlur,
+                  sigmaY: FlagImage.softBlur,
+                  tileMode: TileMode.decal,
+                ),
+                child: Stack(clipBehavior: Clip.none, children: [
+                  for (var i = 0; i < n; i++)
+                    Builder(builder: (_) {
+                      final p = point((i + 1) / (n + 1)) - origin;
+                      return Positioned(
+                        left: p.dx - fw / 2,
+                        top: p.dy,
+                        child: WavingFlag(
+                          code: shown[i],
+                          width: fw,
+                          time: _time,
+                          phase: i * 0.9,
+                          tilt: slope * 0.5,
+                          calm: _reduce ? 0.2 : 1.0,
+                        ),
+                      );
+                    }),
+                ]),
+              ),
+            ),
           ]),
         ),
       ),
@@ -534,43 +574,134 @@ class _FlowerPainter extends CustomPainter {
 }
 
 class _LanternPainter extends CustomPainter {
+  final ValueListenable<double> time;
+  final Offset anchor; // 吊绳挂在树上的点（画布坐标）
+  final Offset center; // 灯心静止时的位置
+  final double lanternSize;
   final bool night;
   final Color color;
-  _LanternPainter(this.night, this.color);
+  final double phase;
+  final double calm;
+  _LanternPainter({
+    required this.time,
+    required this.anchor,
+    required this.center,
+    required this.lanternSize,
+    required this.night,
+    required this.color,
+    required this.phase,
+    required this.calm,
+  }) : super(repaint: time);
+
+  static const _wood = Color(0xFF8A6A4A);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final body = Rect.fromLTWH(w * 0.1, h * 0.25, w * 0.8, h * 0.6);
-    final c = body.center;
-    // 光晕：夜里更亮
+    final t = time.value;
+    final s = lanternSize;
+    final wind = gardenWind(t) * calm;
+    // 钟摆：绕挂点摆，幅度随风变化，两个频率叠起来更不规律
+    final swing = (math.sin(t * 0.9 + phase) * 0.7 + math.sin(t * 1.9 + phase * 1.3) * 0.3) * 0.07 * wind;
+
+    final bw = s * 0.9, bh = s * 1.12; // 灯身
+    final rel = center - anchor; // 灯心相对挂点
+    final top = rel + Offset(0, -bh / 2); // 灯顶，吊绳系在这里
+
+    canvas.save();
+    canvas.translate(anchor.dx, anchor.dy);
+    canvas.rotate(swing);
+
+    // 吊绳：上端渐隐，像是藏进了树叶里
+    canvas.drawLine(
+      Offset.zero,
+      top,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..strokeCap = StrokeCap.round
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          top,
+          [_wood.withAlpha(0), _wood.withAlpha(220)],
+          const [0.0, 0.45],
+        ),
+    );
+
+    // 光晕：夜里更亮，并带一点点忽明忽暗
+    final flick = 0.9 + 0.1 * math.sin(t * 2.3 + phase * 2);
+    final gr = s * 1.4;
     canvas.drawCircle(
-      c,
-      w * 1.1,
+      rel,
+      gr,
       Paint()
         ..shader = RadialGradient(colors: [
-          Palette.gold.withAlpha(night ? 150 : 60),
+          Palette.gold.withAlpha(((night ? 150 : 55) * flick).round()),
           Palette.gold.withAlpha(0),
-        ]).createShader(Rect.fromCircle(center: c, radius: w * 1.1)),
+        ]).createShader(Rect.fromCircle(center: rel, radius: gr)),
     );
-    // 吊绳
-    canvas.drawLine(Offset(w / 2, 0), Offset(w / 2, h * 0.25),
-        Paint()..color = const Color(0xFF8A6A4A)..strokeWidth = 1);
-    // 灯身
-    canvas.drawRRect(RRect.fromRectAndRadius(body, Radius.circular(w * 0.35)),
-        Paint()..color = Color.lerp(color, Colors.white, night ? 0.35 : 0.15)!);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(body.deflate(w * 0.18), Radius.circular(w * 0.25)),
-      Paint()..color = const Color(0xFFFFF4D6).withAlpha(night ? 230 : 150),
+
+    // 灯身：中间透着暖光，边缘是纸的颜色
+    final body = Rect.fromCenter(center: rel, width: bw, height: bh);
+    final paper = Color.lerp(color, Colors.white, night ? 0.3 : 0.2)!;
+    canvas.drawOval(
+      body,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(0, 0.15),
+          radius: 0.75,
+          colors: [const Color(0xFFFFF4D6), paper.withAlpha(235)],
+          stops: const [0.15, 1.0],
+        ).createShader(body),
     );
-    // 上下的木圈
-    final cap = Paint()..color = const Color(0xFF8A6A4A);
-    canvas.drawRect(Rect.fromLTWH(w * 0.28, h * 0.22, w * 0.44, h * 0.05), cap);
-    canvas.drawRect(Rect.fromLTWH(w * 0.28, h * 0.83, w * 0.44, h * 0.05), cap);
+    // 灯骨：几道细细的竖线
+    final rib = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = _wood.withAlpha(70);
+    canvas.drawOval(Rect.fromCenter(center: rel, width: bw * 0.55, height: bh), rib);
+    canvas.drawLine(rel + Offset(0, -bh / 2), rel + Offset(0, bh / 2), rib);
+    canvas.drawOval(body, rib);
+
+    // 上下的小木圈
+    final woodPaint = Paint()..color = _wood;
+    for (final dy in [-bh / 2, bh / 2]) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: rel + Offset(0, dy), width: bw * 0.38, height: s * 0.1),
+          Radius.circular(s * 0.04),
+        ),
+        woodPaint,
+      );
+    }
+
+    // 流苏：比灯身多摆一点，有拖尾的感觉
+    final tasselTop = rel + Offset(0, bh / 2 + s * 0.05);
+    final tsw = math.sin(t * 2.2 + phase) * 0.3 * wind - swing * 0.6;
+    final len = s * 0.34;
+    final tip = tasselTop + Offset(math.sin(tsw) * len, math.cos(tsw) * len);
+    final tassel = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..strokeCap = StrokeCap.round
+      ..color = _wood.withAlpha(200);
+    canvas.drawLine(tasselTop, tip, tassel);
+    for (final k in [-1.0, 0.0, 1.0]) {
+      canvas.drawLine(tip, tip + Offset(math.sin(tsw + k * 0.35) * s * 0.16, math.cos(tsw + k * 0.35) * s * 0.16), tassel);
+    }
+    canvas.drawCircle(tip, s * 0.04, Paint()..color = paper);
+
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _LanternPainter old) => old.night != night || old.color != color;
+  bool shouldRepaint(covariant _LanternPainter old) =>
+      old.anchor != anchor ||
+      old.center != center ||
+      old.lanternSize != lanternSize ||
+      old.night != night ||
+      old.color != color ||
+      old.phase != phase ||
+      old.calm != calm;
 }
 
 class _StringPainter extends CustomPainter {
