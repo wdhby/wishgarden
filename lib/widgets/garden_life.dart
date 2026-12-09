@@ -8,6 +8,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import '../config.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import 'flag.dart';
 
 /// 花园图上的一个位置：用图的宽高比例表示（和 config.dart 里 wishSpotX/Y 一样的坐标），
 /// 再换算成屏幕上的点。镜像花园左右翻转。
@@ -235,10 +236,22 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
   }
 
   Widget _bunting(GardenMap m, List<String> countries) {
+    final shown = countries.take(12).toList();
     final a = m.at(_buntingFrom[0], _buntingFrom[1]);
     final b = m.at(_buntingTo[0], _buntingTo[1]);
-    final left = math.min(a.dx, b.dx) - 6, top = math.min(a.dy, b.dy) - 6;
-    final width = (a.dx - b.dx).abs() + 12, height = (a.dy - b.dy).abs() + m.unit * 0.09;
+    final len = (b - a).distance;
+    final n = shown.length;
+    // 国旗大小固定；国家多到挂不下时才缩小
+    final fw = math.min((m.unit * 0.05).clamp(18.0, 34.0), len / (n + 0.5) * 0.9);
+    final fh = fw * 3 / 4;
+    final sag = len * 0.12;
+    Offset point(double u) => Offset.lerp(a, b, u)! + Offset(0, math.sin(u * math.pi) * sag);
+    final slope = math.atan2(b.dy - a.dy, b.dx - a.dx);
+
+    final left = math.min(a.dx, b.dx) - fw, top = math.min(a.dy, b.dy) - 6;
+    final width = (a.dx - b.dx).abs() + fw * 2, height = (a.dy - b.dy).abs() + sag + fh + 16;
+    final origin = Offset(left, top);
+
     return Positioned(
       left: left,
       top: top,
@@ -250,18 +263,31 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => _showCountries(countries),
-          child: CustomPaint(
-            painter: _BuntingPainter(
-              a - Offset(left, top),
-              b - Offset(left, top),
-              countries.take(12).toList(),
-              (m.unit * 0.045).clamp(16.0, 30.0),
-            ),
-          ),
+          child: Stack(clipBehavior: Clip.none, children: [
+            Positioned.fill(child: CustomPaint(painter: _StringPainter(a - origin, b - origin))),
+            for (var i = 0; i < n; i++)
+              Builder(builder: (_) {
+                final p = point((i + 1) / (n + 1)) - origin;
+                return Positioned(
+                  left: p.dx - fw / 2,
+                  top: p.dy,
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: _time,
+                    child: FlagImage(shown[i], width: fw),
+                    builder: (_, t, child) => Transform.rotate(
+                      alignment: Alignment.topCenter,
+                      angle: slope * 0.5 + math.sin(t * 1.6 + i * 0.9) * (_reduce ? 0.01 : 0.06),
+                      child: child,
+                    ),
+                  ),
+                );
+              }),
+          ]),
         ),
       ),
     );
   }
+
 
   void _showBlessing(BlessingItem b) {
     final p = Palette(widget.night);
@@ -305,7 +331,11 @@ class _GardenLifeState extends State<GardenLife> with SingleTickerProviderStateM
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: p.cardBorder),
                   ),
-                  child: Text('${flagEmoji(c)}  ${countryLabel(c)}', style: sans(16, p.text, height: 1.2)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    FlagImage(c, width: 24),
+                    const SizedBox(width: 8),
+                    Text(countryLabel(c), style: sans(16, p.text, height: 1.2)),
+                  ]),
                 ),
             ]),
           ]),
@@ -543,55 +573,28 @@ class _LanternPainter extends CustomPainter {
   bool shouldRepaint(covariant _LanternPainter old) => old.night != night || old.color != color;
 }
 
-class _BuntingPainter extends CustomPainter {
+class _StringPainter extends CustomPainter {
   final Offset a, b;
-  final List<String> countries;
-  final double flagW;
-  _BuntingPainter(this.a, this.b, this.countries, this.flagW);
+  _StringPainter(this.a, this.b);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final n = countries.length;
-    // 一条微微下垂的绳子
+    // 一条微微下垂的绳子，两头系在凉亭柱子上
     final sag = (b - a).distance * 0.12;
-    Offset point(double u) => Offset.lerp(a, b, u)! + Offset(0, math.sin(u * math.pi) * sag);
     final path = Path()..moveTo(a.dx, a.dy);
     for (var k = 1; k <= 20; k++) {
-      final q = point(k / 20);
+      final u = k / 20;
+      final q = Offset.lerp(a, b, u)! + Offset(0, math.sin(u * math.pi) * sag);
       path.lineTo(q.dx, q.dy);
     }
-    canvas.drawPath(path, Paint()..color = const Color(0xFF8A6A4A)..style = PaintingStyle.stroke..strokeWidth = 1);
-    // 每个国家一面三角小旗，大小固定，旗面上是那个国家的国旗
-    final step = 1 / (n + 1);
-    final half = math.min(flagW / 2, (b - a).distance * step * 0.48);
-    for (var i = 0; i < n; i++) {
-      final u = (i + 1) * step;
-      final top = point(u);
-      final dir = (b - a) / (b - a).distance;
-      final left = top - dir * half;
-      final right = top + dir * half;
-      final tip = top + Offset(0, half * 2.2);
-      final tri = Path()
-        ..moveTo(left.dx, left.dy)
-        ..lineTo(right.dx, right.dy)
-        ..lineTo(tip.dx, tip.dy)
-        ..close();
-      canvas.drawPath(tri, Paint()..color = const Color(0xFFFBF5EA));
-      canvas.drawPath(
-          tri,
-          Paint()
-            ..color = _flagColors[i % _flagColors.length]
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5);
-      final tp = TextPainter(
-        text: TextSpan(text: flagEmoji(countries[i]), style: TextStyle(fontSize: half * 1.05)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, Offset(top.dx - tp.width / 2, top.dy + half * 0.15));
-    }
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = const Color(0xFF8A6A4A)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2);
   }
 
   @override
-  bool shouldRepaint(covariant _BuntingPainter old) =>
-      old.a != a || old.b != b || old.flagW != flagW || old.countries.join() != countries.join();
+  bool shouldRepaint(covariant _StringPainter old) => old.a != a || old.b != b;
 }

@@ -7,6 +7,7 @@ import '../services/local_store.dart';
 import '../services/sound.dart';
 import '../theme.dart';
 import 'common.dart';
+import 'flag.dart';
 
 /// 点开长椅旁的愿望：愿望花特写、愿望原话（只有自己看得见）、今天来过几人、来自哪些国家、收到的祝福
 Future<void> showWishSheet(BuildContext context, WishSummary summary, {required bool night}) {
@@ -98,7 +99,7 @@ class _WishSheetState extends State<_WishSheet> {
             if (countries.isNotEmpty) ...[
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final c in countries) _chip(p, '${flagEmoji(c)} 来自${countryLabel(c)}'),
+                for (final c in countries) _chip(p, '来自${countryLabel(c)}', flag: c),
               ]),
             ],
             if (s.gardener24h)
@@ -160,13 +161,16 @@ class _WishSheetState extends State<_WishSheet> {
     );
   }
 
-  Widget _chip(Palette p, String text) => Container(
+  Widget _chip(Palette p, String text, {String? flag}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: p.bg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: p.cardBorder),
         ),
-        child: Text(text, style: sans(14, p.text, height: 1.2)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (flag != null) ...[FlagImage(flag, width: 20), const SizedBox(width: 6)],
+          Text(text, style: sans(14, p.text, height: 1.2)),
+        ]),
       );
 }
